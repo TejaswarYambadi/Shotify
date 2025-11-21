@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Stats - Shortifyy</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">Shortifyy</a>
+                <nav>
+                    <a href="/">Dashboard</a>
+                    <a href="/healthz">Health</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="loading" class="loading">Loading link statistics...</div>
+            <div id="error" class="alert alert-error" style="display: none;"></div>
+            
+            <div id="statsContent" style="display: none;">
+                <div class="card">
+                    <h2>Link Statistics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalClicks">0</div>
+                            <div class="stat-label">Total Clicks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="shortCode">-</div>
+                            <div class="stat-label">Short Code</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="createdDate">-</div>
+                            <div class="stat-label">Created</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="lastClicked">-</div>
+                            <div class="stat-label">Last Clicked</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Link Details</h3>
+                    <div class="form-group">
+                        <label>Short URL</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="shortUrl" readonly style="flex: 1;">
+                            <button class="copy-btn" onclick="copyToClipboard(document.getElementById('shortUrl').value)">Copy</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Target URL</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="targetUrl" readonly style="flex: 1;">
+                            <button class="btn btn-small" onclick="window.open(document.getElementById('targetUrl').value, '_blank')">Visit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>Actions</h3>
+                        <a href="/" class="btn">Back to Dashboard</a>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-danger" onclick="deleteLink()">Delete Link</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>QR Code</h3>
+                    <div style="text-align: center; margin: 1rem 0;">
+                        <img id="qrImage" style="max-width: 200px; border: 1px solid #ddd; border-radius: 8px;" alt="QR Code">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Shortifyy</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentLink = null;
+
+        // Get code from URL
+        const code = window.location.pathname.split('/').pop();
+
+        // Load link stats
+        async function loadStats() {
+            try {
+                const response = await fetch(`/api/links/${code}`);
+                
+                if (!response.ok) {
+                    throw new Error('Link not found');
+                }
+                
+                currentLink = await response.json();
+                displayStats();
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').textContent = 'Link not found or error loading statistics.';
+            }
+        }
+
+        // Display stats
+        function displayStats() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('statsContent').style.display = 'block';
+            
+            document.getElementById('totalClicks').textContent = currentLink.total_clicks;
+            document.getElementById('shortCode').textContent = currentLink.code;
+            document.getElementById('createdDate').textContent = new Date(currentLink.created_at).toLocaleDateString();
+            document.getElementById('lastClicked').textContent = currentLink.last_clicked 
+                ? new Date(currentLink.last_clicked).toLocaleString(undefined, {hour12: false}) 
+                : 'Never';
+            
+            document.getElementById('shortUrl').value = `${window.location.origin}/${currentLink.code}`;
+            document.getElementById('targetUrl').value = currentLink.target_url;
+            
+            // Generate QR code using online API
+            const shortUrl = `${window.location.origin}/${currentLink.code}`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shortUrl)}`;
+            document.getElementById('qrImage').src = qrUrl;
+            
+            document.title = `Stats for ${currentLink.code} - Shortifyy`;
+        }
+
+        // Delete link
+        async function deleteLink() {
+            if (!confirm('Are you sure you want to delete this link? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/links/${code}`, { method: 'DELETE' });
+                
+                if (response.ok) {
+                    alert('Link deleted successfully!');
+                    window.location.href = '/';
+                } else {
+                    alert('Failed to delete link');
+                }
+            } catch (error) {
+                alert('Network error');
+            }
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback could be added here
+            });
+        }
+
+        // Load stats on page load
+        loadStats();
+    </script>
+</body>
+</html>

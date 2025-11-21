@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Check - Shortifyy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">Shortifyy</a>
+                <nav>
+                    <a href="/">Dashboard</a>
+                    <a href="/healthz">Health</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="card">
+                <h2>System Health</h2>
+                <div id="loading" class="loading">Loading health data...</div>
+                <div id="healthData" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="status">-</div>
+                            <div class="stat-label">Status</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="uptime">-</div>
+                            <div class="stat-label">Uptime</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="version">-</div>
+                            <div class="stat-label">Version</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="memory">-</div>
+                            <div class="stat-label">Memory Usage</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Platform</label>
+                        <input type="text" id="platform" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Node.js Version</label>
+                        <input type="text" id="nodeVersion" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Shortifyy</p>
+        </div>
+    </footer>
+
+    <script>
+        async function loadHealth() {
+            try {
+                const response = await fetch('/healthz');
+                const data = await response.json();
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('healthData').style.display = 'block';
+                
+                document.getElementById('status').textContent = data.ok ? 'OK' : 'ERROR';
+                document.getElementById('uptime').textContent = data.uptime;
+                document.getElementById('version').textContent = data.version;
+                document.getElementById('memory').textContent = data.system.memory;
+                document.getElementById('platform').value = data.system.platform;
+                document.getElementById('nodeVersion').value = data.system.nodeVersion;
+            } catch (error) {
+                document.getElementById('loading').textContent = 'Failed to load health data';
+            }
+        }
+
+        loadHealth();
+    </script>
+</body>
+</html>

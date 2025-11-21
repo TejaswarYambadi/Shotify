@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortifyy - URL Shortener</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">Shortifyy</a>
+                <nav>
+                    <a href="/">Dashboard</a>
+                    <a href="/healthz">Health</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="card">
+                <h2>Create Short Link</h2>
+                <form id="linkForm">
+                    <div class="form-group">
+                        <label for="url">URL to shorten *</label>
+                        <input type="url" id="url" required placeholder="https://example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="customCode">Custom code (optional)</label>
+                        <input type="text" id="customCode" placeholder="6-8 alphanumeric characters" maxlength="8">
+                    </div>
+                    <button type="submit" class="btn" id="submitBtn">Create Link</button>
+                </form>
+                <div id="alert"></div>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Your Links</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search links..." style="width: 250px;">
+                    </div>
+                </div>
+                
+                <div id="loading" class="loading" style="display: none;">Loading...</div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <p>No links created yet. Create your first short link above!</p>
+                </div>
+                
+                <div class="table-container" id="tableContainer" style="display: none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Short Code</th>
+                                <th>Target URL</th>
+                                <th>Clicks</th>
+                                <th>Last Clicked</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linksTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Shortifyy</p>
+        </div>
+    </footer>
+
+    <script>
+        let allLinks = [];
+
+        // Form submission
+        document.getElementById('linkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const alertDiv = document.getElementById('alert');
+            const url = document.getElementById('url').value;
+            const customCode = document.getElementById('customCode').value;
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+            alertDiv.innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/links', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, customCode })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alertDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            Link created! Short URL: <strong>${window.location.origin}/${data.code}</strong>
+                            <button class="copy-btn" onclick="copyToClipboard('${window.location.origin}/${data.code}')">Copy</button>
+                        </div>
+                    `;
+                    document.getElementById('linkForm').reset();
+                    loadLinks();
+                } else {
+                    alertDiv.innerHTML = `<div class="alert alert-error">${data.error}</div>`;
+                }
+            } catch (error) {
+                alertDiv.innerHTML = `<div class="alert alert-error">Network error. Please try again.</div>`;
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Link';
+        });
+
+        // Load links
+        async function loadLinks() {
+            const loading = document.getElementById('loading');
+            const emptyState = document.getElementById('emptyState');
+            const tableContainer = document.getElementById('tableContainer');
+            
+            loading.style.display = 'block';
+            emptyState.style.display = 'none';
+            tableContainer.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/links');
+                allLinks = await response.json();
+                
+                loading.style.display = 'none';
+                
+                if (allLinks.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    tableContainer.style.display = 'block';
+                    renderLinks(allLinks);
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                document.getElementById('alert').innerHTML = `<div class="alert alert-error">Failed to load links</div>`;
+            }
+        }
+
+        // Render links table
+        function renderLinks(links) {
+            const tbody = document.getElementById('linksTable');
+            tbody.innerHTML = links.map(link => `
+                <tr>
+                    <td>
+                        <a href="/code/${link.code}" style="color: #2563eb; text-decoration: none;">${link.code}</a>
+                        <button class="copy-btn" onclick="copyToClipboard('${window.location.origin}/${link.code}')">Copy</button>
+                    </td>
+                    <td class="url-cell" title="${link.target_url}">${link.target_url}</td>
+                    <td>${link.total_clicks}</td>
+                    <td>${link.last_clicked ? new Date(link.last_clicked).toLocaleString(undefined, {hour12: false}) : 'Never'}</td>
+                    <td class="actions">
+                        <button class="btn btn-small" onclick="openLink('${link.code}')">Open</button>
+                        <button class="btn btn-small btn-danger" onclick="deleteLink('${link.code}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allLinks.filter(link => 
+                link.code.toLowerCase().includes(query) || 
+                link.target_url.toLowerCase().includes(query)
+            );
+            renderLinks(filtered);
+        });
+
+        // Delete link
+        async function deleteLink(code) {
+            if (!confirm('Are you sure you want to delete this link?')) return;
+            
+            try {
+                const response = await fetch(`/api/links/${code}`, { method: 'DELETE' });
+                
+                if (response.ok) {
+                    loadLinks();
+                } else {
+                    alert('Failed to delete link');
+                }
+            } catch (error) {
+                alert('Network error');
+            }
+        }
+
+        // Open link and track click
+        function openLink(code) {
+            window.open(`${window.location.origin}/${code}`, '_blank');
+            // Refresh the table after a short delay to show updated click count
+            setTimeout(() => {
+                loadLinks();
+            }, 500);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback could be added here
+            });
+        }
+
+        // Custom code validation
+        document.getElementById('customCode').addEventListener('input', (e) => {
+            const value = e.target.value;
+            const isValid = /^[A-Za-z0-9]*$/.test(value);
+            
+            if (!isValid && value) {
+                e.target.setCustomValidity('Only alphanumeric characters allowed');
+            } else if (value.length > 0 && value.length < 6) {
+                e.target.setCustomValidity('Must be at least 6 characters');
+            } else {
+                e.target.setCustomValidity('');
+            }
+        });
+
+        // Load links on page load
+        loadLinks();
+    </script>
+</body>
+</html>
