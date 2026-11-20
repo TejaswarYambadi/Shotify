@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -6,6 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -22,6 +25,7 @@ async def ready(session: AsyncSession = Depends(get_session)):
         async with asyncio.timeout(2):
             await session.execute(text("SELECT 1"))
     except Exception:  # any DB failure or timeout means not ready
+        logger.warning("readiness check failed", exc_info=True)
         return JSONResponse(
             status_code=503, content={"status": "unavailable", "database": "unreachable"}
         )

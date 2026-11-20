@@ -2,10 +2,18 @@ from fastapi import FastAPI
 
 from app.core import health
 from app.core.config import Settings, get_settings
+from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging
+from app.core.middleware import (
+    AccessLogMiddleware,
+    OriginCheckMiddleware,
+    RequestIdMiddleware,
+)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    configure_logging()
     dev = settings.ENV == "dev"
     app = FastAPI(
         title="LinkForge",
@@ -13,5 +21,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/openapi.json" if dev else None,
         redoc_url=None,
     )
+    register_error_handlers(app)
+    # add_middleware: last added is outermost -> request id, access log, origin check.
+    app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.ALLOWED_ORIGIN)
+    app.add_middleware(AccessLogMiddleware)
+    app.add_middleware(RequestIdMiddleware)
     app.include_router(health.router)
     return app
