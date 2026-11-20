@@ -1,6 +1,6 @@
 # LinkForge v1 — Architecture Design Document
 
-- **Status:** Draft for review. Nothing gets built until the owner approves it.
+- **Status:** **Approved** by the owner on 2026-11-21. A1, A3, A4 and B1 approved; A2 changed by the owner. Implementation starts only after the implementation plan is approved.
 - **Date:** 2026-11-21
 - **Scope:** LinkForge v1. Core link platform, run locally with Docker Compose.
 
@@ -113,6 +113,19 @@ Browser ──HTTP──▶   │ Nginx ──┬── /app/*       → React b
 | `admin` | `admin_audit_log` | Operator CLI: disable/enable links, suspend/restore users, run maintenance |
 | `core` *(shared kernel)* | — | Config, DB engine/session, error types, logging, security helpers. Contains no business logic. |
 
+**Allowed dependency direction [CALL].** Arrows point the way imports may go through `public.py`, and there are no cycles:
+
+```
+auth ◀── links ◀── analytics ◀── redirect
+  ▲        ▲          ▲
+  └──────── admin ────┘        (admin orchestrates maintenance and purges across modules)
+```
+
+- `links` gets the current user from `auth.public`.
+- `analytics` checks link ownership through `links.public.get_owned_link()`.
+- `links` **never** imports `analytics`. The dashboard's "clicks in the last 30 days" column comes from a separate analytics endpoint (§8.1) that the frontend merges in.
+- Account purges are driven by `admin`, which calls `links.public.purge_links_of_user()` and then `auth.public.purge_user()`. That stops `auth` and `links` from depending on each other in both directions.
+
 ### 5.2 Layers inside every module [DECIDED]
 
 ```
@@ -128,6 +141,8 @@ public.py      the ONLY thing other modules may import (functions + plain datacl
 
 1. A module may import another module **only** through its `public.py`. Imports of another module's `models`, `repository` or `service` are forbidden.
 2. A module reads and writes only **its own tables**. Foreign keys across modules are allowed, because they are database integrity rather than code coupling. Queries across modules go through `public.py`.
+   - **One documented exception, for the hot path:** `auth` publishes a read-only database view, `auth_user_status (user_id, is_active)`, as part of its public contract. `links.resolve_code()` joins this view so a redirect stays a single query.
+   - `links` never reads the `users` table directly. If `auth` changes its tables, only the view definition changes.
 3. `redirect` depends only on `links.public.resolve_code()`, `analytics.public.record_click()` and `core`. That is what makes it extractable to its own container (Approach C).
 4. The rules are **enforced automatically** by `import-linter` contracts that run in the test suite, so a violation fails the build. **[CALL]** — rules that aren't enforced decay.
 
@@ -158,7 +173,7 @@ public.py      the ONLY thing other modules may import (functions + plain datacl
 ### 6.1 Redirect — the hot path
 
 1. `GET /{code}` arrives through Nginx. Nginx passes the visitor IP in `X-Real-IP`. The app trusts this header **only** from Nginx.
-2. `redirect` lowercases the code and calls `links.public.resolve_code(code)`. That is **one indexed query** driven by `short_codes` (primary-key lookup) with a `LEFT JOIN links` and `LEFT JOIN users`. It returns `Target(link_id, url, version)`, `Unavailable` (for a retired, deleted or disabled link, or an inactive owner) or `NotFound` (no such code).
+2. `redirect` lowercases the code and calls `links.public.resolve_code(code)`. That is **one indexed query** driven by `short_codes` (primary-key lookup) with a `LEFT JOIN links` and `LEFT JOIN auth_user_status`. A `short_codes` row with no link counts as retired, even if `retired_at` was never set. It returns `Target(link_id, url, version)`, `Unavailable` (for a retired, deleted or disabled link, or an inactive owner) or `NotFound` (no such code).
 3. Responses:
    - **302 Found** with `Location: <url>` and `Cache-Control: no-store`. 302 rather than 301 because browsers cache 301 forever, which would hide clicks and break destination edits. **[DECIDED]**
    - **404** if the code never existed.
@@ -201,10 +216,10 @@ public.py      the ONLY thing other modules may import (functions + plain datacl
 |---|---|
 | Owner deletes a link | `deleted_at = now()`. The redirect returns 410. Visible under the "Deleted" filter. Restorable for **30 days**. |
 | Owner restores a link (within 30 days) | `deleted_at = NULL`. Redirect resumes, and all history and analytics are intact. |
-| 30 days after deletion | **Purge**: the link row, its destination history, clicks and daily rollups are deleted. `short_codes.retired_at` is set, so the code is **never reusable**. |
+| 30 days after deletion | **Purge**: the link row, its destination history, clicks and daily rollups are deleted. `short_codes.retired_at` is set, so the code is **never reusable**. To avoid one huge transaction, clicks are first deleted in batches by `analytics`. Then one transaction retires the code and deletes the link, and cascades remove the rest. |
 | User requests account deletion (re-enters password) | `users.status = 'pending_deletion'`. All sessions are revoked. All their links return 410. |
-| User logs in during the 30-day window | **[APPROVAL NEEDED — A1]** Login succeeds but shows only a "Your account will be deleted on <date>. Restore account?" screen. Restoring sets status back to `active`, and links work again. |
-| 30 days after the account deletion request | **Purge**: all of the user's links are purged as above, then the user row and sessions are deleted. Only retired codes, which hold no personal data, and admin audit rows, which hold IDs only, remain. |
+| User logs in during the 30-day window | **[DECIDED — A1]** Login succeeds with a **restricted session**. It is restricted because `users.status = 'pending_deletion'`, so no extra column is needed. It can only call `GET /me`, cancel the deletion and log out. Every other endpoint returns 403 `account_pending_deletion`. The frontend shows only a "Your account will be deleted on <date>. Restore account?" screen. Restoring sets status back to `active`, and links work again. |
+| 30 days after the account deletion request | **Purge**, driven by `admin` maintenance: all of the user's links are purged as above, each code explicitly retired, then the user row and sessions are deleted. Only retired codes, which hold no personal data, and admin audit rows, which hold IDs only, remain. |
 | Operator disables a link | `links.disabled_at` is set. The redirect returns 410. The owner sees a "Disabled by operator" status and **cannot** re-enable it. |
 | Operator suspends a user | `users.status = 'suspended'`. Sessions are revoked, login is refused with a generic message, and all their links return 410. Restoring reverses this. |
 
@@ -246,6 +261,10 @@ CREATE TABLE users (
 );
 CREATE UNIQUE INDEX users_email_lower_uq ON users (lower(email));
 
+-- Published read-only contract used by links.resolve_code() (see §5.3 rule 2)
+CREATE VIEW auth_user_status AS
+  SELECT id AS user_id, (status = 'active') AS is_active FROM users;
+
 CREATE TABLE sessions (
   token_hash    BYTEA PRIMARY KEY,               -- SHA-256 of the cookie token; raw token never stored
   user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -269,7 +288,7 @@ CREATE INDEX auth_attempts_ip_idx    ON auth_attempts (kind, ip_hmac, attempted_
 
 -- ── links ───────────────────────────────────────────────────────────────
 CREATE TABLE short_codes (                       -- every code ever issued; PK guarantees no reuse
-  code        TEXT PRIMARY KEY CHECK (code ~ '^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$'),
+  code        TEXT PRIMARY KEY CHECK (code ~ '^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$'),  -- 3–50 chars
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   retired_at  TIMESTAMPTZ                          -- set when its link is purged
 );
@@ -362,7 +381,7 @@ CREATE INDEX admin_audit_target_idx ON admin_audit_log (target_type, target_id);
 
 | Method & path | Purpose | Success |
 |---|---|---|
-| `POST /api/v1/auth/register` | `{name, email, password}` → creates the user and logs them in | 201 + cookie |
+| `POST /api/v1/auth/register` | `{name, email, password}`. The response is the **same whether or not the email is already registered** (A2, §9.1). There is no automatic login. | 202 `{"message": "Registration received. Log in to continue."}` |
 | `POST /api/v1/auth/login` | `{email, password}` | 200 + cookie |
 | `POST /api/v1/auth/logout` | Revokes the current session | 204 |
 | `GET /api/v1/me` | Current user (`id, name, email, status, deletion_scheduled_for`) | 200 |
@@ -377,7 +396,8 @@ CREATE INDEX admin_audit_target_idx ON admin_audit_log (target_type, target_id);
 | `POST /api/v1/links/{link_id}/restore` | Undo delete within 30 days | 200 |
 | `GET /api/v1/links/{link_id}/history` | Destination versions, each with previous and new URL | 200 |
 | `GET /api/v1/links/{link_id}/analytics` | `?range=7d\|30d\|90d\|12m&include_bots=false` → totals, daily series, top 10 per country, device, browser, OS and referrer, and per-version counts | 200 |
-| `GET /api/v1/aliases/{alias}/availability` | Live check while typing | 200 `{available, reason?}` |
+| `GET /api/v1/analytics/link-summaries?link_ids=…` | 30-day click counts for up to 100 of the caller's own links, used by the dashboard table. IDs the caller doesn't own are silently left out. | 200 |
+| `GET /api/v1/aliases/{alias}/availability` | Live check while typing. Rate-limited (§8.3). | 200 `{available, reason?}` |
 | `GET /health/live`, `GET /health/ready` | Liveness; readiness checks the DB | 200 / 503 |
 | `GET` / `HEAD /{code}` | Public redirect | 302 / 404 / 410 |
 
@@ -400,7 +420,8 @@ CREATE INDEX admin_audit_target_idx ON admin_audit_log (target_type, target_id);
 | 400 | Malformed request |
 | 401 | Not logged in, or the session expired |
 | 404 | Not found, or not yours |
-| 409 | Alias taken, or email already registered |
+| 403 | Origin check failed, or the account is pending deletion (restricted session) |
+| 409 | Alias taken. **Never** used for emails. |
 | 410 | Redirect target unavailable |
 | 422 | Field validation failed. All field errors are returned at once. |
 | 429 | Rate limited, with a `Retry-After` header |
@@ -415,6 +436,7 @@ CREATE INDEX admin_audit_target_idx ON admin_audit_log (target_type, target_id);
 | Registrations per IP fingerprint | 10 per hour |
 | Link creations per user | 100 per hour (counted from `links.created_at`) |
 | Destination edits per user | 60 per hour |
+| Alias availability checks per user | 60 per minute |
 
 Limits are configurable.
 
@@ -435,19 +457,27 @@ Limits are configurable.
 - `Path=/`
 - `Secure` in production. It is off for plain-HTTP local use, controlled by config.
 
-**Expiry:** a session expires after 7 days of inactivity, and after 30 days in any case.
+**Expiry:** a session expires after 7 days of inactivity, and after 30 days in any case. `last_seen_at` is written **at most once every 5 minutes** per session, so not every request triggers a database write.
 
 **Logout and revocation:** logout deletes the session row. Suspension and deletion requests delete **all** of that user's sessions.
 
 **Login failures:** always "Invalid email or password". Suspended users get the same message.
 
-**[APPROVAL NEEDED — A2] Registration reveals existing emails.**
+**Login timing:** for an unknown email, the server still runs an Argon2 check against a fixed dummy hash. Response time then can't reveal whether the email exists.
 
-- Registering an already-used email returns "An account with this email already exists". That lets an attacker check whether an email is registered.
-- The usual fix sends an email instead, and v1 has no email service.
-- **Proposal:** accept this for v1, rate-limit registration (§8.3), and revisit when email arrives.
+**[DECIDED — A2] Registration never reveals whether an email is registered.**
 
-**Cross-site request forgery (CSRF):** `SameSite=Lax` already stops cross-site POST requests from carrying the cookie. As a second layer, every state-changing `/api/v1` request must carry an `Origin` header that matches the app's origin, or it gets a 403.
+- **Same answer either way:** `POST /auth/register` always returns the same **202** and message, whether the email is new or already used, including emails of suspended or pending-deletion accounts.
+- **New email:** the account is created.
+- **Existing email:** nothing changes. The existing account is untouched and the submitted password is discarded.
+- **Same timing:** the password is Argon2-hashed in **both** paths, so response time doesn't give the answer away.
+- **No automatic login after registering.** Logging someone in only when the email was new would itself reveal the answer. The frontend sends the user to the login page with "Account ready? Log in with your email and password."
+- **Rate limits:** registration is limited per IP fingerprint (§8.3).
+- **Unique email still enforced by the database:** if two people register the same new email at the same moment, the loser's unique-constraint error is caught and **returns the same 202**, not a 409.
+- **Known UX cost:** someone who forgot they already had an account "registers" again, then can't log in with the new password. The login page's failure text therefore adds: "Already registered before? Use your original password, or contact the operator to reset it." The contact detail comes from the `SUPPORT_CONTACT` setting.
+- **Later:** when email arrives (Phase 5), the standard pattern replaces this. The existing owner gets an "someone tried to register with your address" email.
+
+**Cross-site request forgery (CSRF):** `SameSite=Lax` already stops cross-site POST requests from carrying the cookie. As a second layer, every state-changing `/api/v1` request must carry an `Origin` header that matches the `ALLOWED_ORIGIN` setting, or it gets a 403. That setting is `http://localhost:8080` for the Compose stack, `http://localhost:5173` for the Vite dev server, and the real HTTPS origin in production.
 
 **CORS:** disabled. It isn't needed because the frontend and API share one origin.
 
@@ -474,7 +504,7 @@ Limits are configurable.
 
 ### 9.4 Privacy [DECIDED]
 
-- **IP handling:** IPs exist only in memory during a request. They are used for the country lookup and the login rate-limit fingerprint, which is an irreversible HMAC.
+- **IP handling:** IPs exist only in memory during a request. They are used for the country lookup and for the login and registration rate-limit fingerprint, which is an irreversible HMAC.
 - **Logs:**
   - Nginx and uvicorn access logs are configured **without client IPs**. This is easy to miss, because both log IPs by default.
   - Application logs never include IPs, passwords, session tokens or full referrer URLs.
@@ -491,7 +521,7 @@ Limits are configurable.
 
 **Security headers set by Nginx:**
 
-- `Content-Security-Policy` (self only)
+- `Content-Security-Policy`: `default-src 'self'`, scripts from self only, `style-src 'self' 'unsafe-inline'`. The `unsafe-inline` styles are needed because Recharts writes inline style attributes, and inline *styles* carry far less risk than inline scripts.
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `frame-ancestors 'none'`
@@ -519,9 +549,9 @@ Limits are configurable.
 AppError
 ├── ValidationFailed (422)   carries list[{field, message}]
 ├── NotFound (404)
-├── Conflict (409)           alias_taken, email_taken
+├── Conflict (409)           alias_taken (never used for emails, see A2)
 ├── Unauthenticated (401)
-├── Forbidden (403)          origin check failure only
+├── Forbidden (403)          origin check failure, account_pending_deletion
 ├── RateLimited (429)        carries retry_after_seconds
 └── Gone (410)               redirect module only
 ```
@@ -559,6 +589,8 @@ linkforge maintenance run                          # purges, rollups, retention;
 
 **Known limit:** someone with full server access could bypass the CLI entirely. This is documented.
 
+**Documentation:** every command has `--help` text. `docs/operations.md` is the operator runbook, with each command, an example, what gets audited, and the first-time bootstrap steps.
+
 **[CALL] Operator management:**
 
 - **Bootstrap:** `make-operator` without `--operator` works **only while no operator exists**. It audits `operator_grant` with the new operator recorded as both the actor and the target.
@@ -584,7 +616,7 @@ Cloud cron or a Kubernetes CronJob replaces this later.
 
 ### 12.1 Structure [DECIDED + CALL]
 
-The stack is React 18, Vite and TypeScript, with only three runtime libraries:
+The stack is React 19 (current stable), Vite and TypeScript, with only three runtime libraries:
 
 - `react-router` for pages
 - `recharts` for charts (MIT licence)
@@ -609,14 +641,14 @@ All routes below sit under `/app` (for example `/app/links`).
 
 | Route | Content |
 |---|---|
-| `/login`, `/register` | Short forms with inline field errors taken from the API's `errors[]` |
+| `/login`, `/register` | Short forms with inline field errors taken from the API's `errors[]`. After registering, the user is sent to `/login` (no automatic login, see A2). |
 | `/links` | A create form at the top: destination, optional alias with a live availability check, optional title. After creation the new short link appears **large with a Copy button**. Below that, the links table shows short link, title, destination (truncated), clicks in the last 30 days, status and created date, with search, Active/Deleted filter and "Load more" pagination. |
 | `/links/:id` | Header with the short link and its status. Analytics: clicks over time, version markers where the destination changed, top countries, devices, browsers, OS and referrers, a 7d/30d/90d/12m range switch and an "include bots" toggle. Also: destination history, edit destination, delete or restore. |
 | `/settings` | Name and email (read-only in v1), change password, delete account, plus the pending-deletion restore screen |
 
 Every screen has designed empty, loading and error states. An empty dashboard invites the user to shorten their first link.
 
-### 12.3 Visual direction — proposal for review [APPROVAL NEEDED — A3]
+### 12.3 Visual direction [DECIDED — A3: approved as the initial direction; final look chosen from browser mockups]
 
 **Subject and audience:** people who share links for work, such as marketers and developers. The app's main jobs are to make a link quickly and to see whether it's being clicked.
 
@@ -674,6 +706,8 @@ Every screen has designed empty, loading and error states. An empty dashboard in
   - a concurrent alias claim produces exactly one 201 and one 409
   - concurrent destination edits produce distinct versions
   - the redirect still succeeds when click recording throws
+  - registration returns an identical status, body and cookies for new and existing emails (A2)
+  - a pending-deletion session gets 403 on everything except `GET /me`, cancelling the deletion, and logout (A1)
 - `import-linter` boundary contracts run as part of the test suite.
 - **Two database fixture styles [CALL]:**
   - By default, each test runs in a rolled-back transaction, which is fast.
@@ -696,7 +730,7 @@ Every screen has designed empty, loading and error states. An empty dashboard in
 - **Logs:** structured JSON to stdout with `request_id`, method, route template, status, duration, user ID when known, and no IPs.
 - **Health checks:** `/health/live` and `/health/ready`, used by Docker Compose health checks.
 - **Metrics:** Prometheus and Grafana are **deferred** to Phase 2, when there's a deployment worth monitoring. In v1, Locust plus logs give the needed evidence.
-- **DB-IP attribution:** the CC BY 4.0 licence requires a credit line: "IP geolocation by DB-IP" in the app footer and the README. **[APPROVAL NEEDED — A4]**
+- **DB-IP attribution:** the CC BY 4.0 licence requires a credit line: "IP geolocation by DB-IP" in the app footer and the README. **[DECIDED — A4]**
 
 ## 15. Local environment and deployment
 
@@ -760,11 +794,25 @@ Teams and workspaces fit in Phase 4 using the migration in §7.
 - **Disabled links:** owners can't edit a link an operator has disabled, but can still delete it.
 - **Deleted links:** their analytics and history stay viewable, read-only, during the 30-day window.
 
-## 18. Decisions needing the owner's approval
+## 18. Owner decisions
 
-| ID | Item | Proposal |
+| ID | Item | Status |
 |---|---|---|
-| A1 | Login during the 30-day account deletion window | Allowed, but the session is **restricted**: it can only call `GET /me`, cancel the deletion (`DELETE /me/deletion-request`) and log out. The frontend shows only a "Restore account?" screen. Without this, a user who requested deletion would have no way to cancel it. |
-| A2 | Registration reveals that an email exists | Accept for v1 with rate limiting; revisit when email verification arrives |
-| A3 | Visual direction | Proposal in §12.3, confirmed later through mockups |
-| A4 | DB-IP attribution | Show "IP geolocation by DB-IP" in the footer and README |
+| A1 | Login during the 30-day account deletion window | **Approved.** Restricted session; "Restore account?" screen only (§6.4). |
+| A2 | Registration enumeration | **Changed by the owner.** Same 202 response for new and existing emails, same timing, no automatic login, rate-limited (§9.1). |
+| A3 | Visual direction | **Approved as the initial direction.** Final look chosen from browser mockups (§12.3). |
+| A4 | DB-IP attribution | **Approved.** Footer and README (§14). |
+| B1 | No automatic login after registering | **Approved.** After registering, every user goes to the login page. |
+
+## 19. Skills by development stage
+
+| Stage | Skill(s) | Why |
+|---|---|---|
+| Design (done) | brainstorming, architecture-patterns, api-design-principles, postgresql-table-design, python-error-handling, frontend-design | Requirements, structure, API, schema, errors, visual direction |
+| Planning | writing-plans | Turn this document into small, test-first steps |
+| Backend build | test-driven-development, python-testing-patterns, async-python-patterns, python-error-handling, supabase-postgres-best-practices | Tests first; correct async code; consistent errors; safe migrations and queries |
+| Frontend build | frontend-design → web-design-guidelines → webapp-testing | Design and build each page → review accessibility and UX → browser end-to-end tests |
+| Hardening | insecure-defaults, static-analysis, supply-chain-risk-auditor, `/security-review`, python-observability | Security checks on real code; structured logs |
+| Load testing | python-performance-optimization | Profile the bottlenecks Locust finds |
+| Only if evidence triggers it | redis-core, redis-connections, redis-security, python-background-jobs, python-resilience | Phase 2 and 3 additions (§16) |
+| Not expected in v1 | redis-clustering | Only for very large scale |

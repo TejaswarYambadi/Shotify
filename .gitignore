@@ -1,0 +1,30 @@
+# ── Secrets / environment ────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Claude Code: personal/machine-specific settings only ──
+.claude/settings.local.json
+
+# ── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Node / frontend ──────────────────────────────────────
+node_modules/
+dist/
+
+# ── Test & load-test output (curated summaries go in docs/benchmarks/) ──
+loadtest/results/
+locust_*.csv
+locust_*.html
+playwright-report/
+test-results/
+
+# ── OS / editor ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
