@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +19,19 @@ class Settings(BaseSettings):
     SUPPORT_CONTACT: str = ""
     GEOIP_DB_PATH: str = "data/dbip-country-lite.mmdb"
     UVICORN_WORKERS: int = 2
+
+    # Rate limits (spec 8.3, "limits are configurable"). Windows are in seconds.
+    LOGIN_FAILED_PER_EMAIL_LIMIT: int = Field(5, ge=1)
+    LOGIN_FAILED_PER_IP_LIMIT: int = Field(20, ge=1)
+    LOGIN_WINDOW_SECONDS: int = Field(15 * 60, ge=1)
+    REGISTER_PER_IP_LIMIT: int = Field(10, ge=1)
+    REGISTER_WINDOW_SECONDS: int = Field(60 * 60, ge=1)
+    LINK_CREATE_PER_USER_LIMIT: int = Field(100, ge=1)
+    LINK_CREATE_WINDOW_SECONDS: int = Field(60 * 60, ge=1)
+    DESTINATION_EDIT_PER_USER_LIMIT: int = Field(60, ge=1)
+    DESTINATION_EDIT_WINDOW_SECONDS: int = Field(60 * 60, ge=1)
+    ALIAS_CHECK_PER_USER_LIMIT: int = Field(60, ge=1)
+    ALIAS_CHECK_WINDOW_SECONDS: int = Field(60, ge=1)
 
     @field_validator("SECRET_KEY")
     @classmethod

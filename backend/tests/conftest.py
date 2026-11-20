@@ -18,11 +18,10 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import (  # noqa: E402
     AsyncSession,
     async_sessionmaker,
-    create_async_engine,
 )
 
 from app.core.config import get_settings  # noqa: E402
-from app.core.db import get_session  # noqa: E402
+from app.core.db import get_session, make_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -43,7 +42,7 @@ def _migrated_db():
 @pytest_asyncio.fixture
 async def engine():
     # Per-test engine: avoids pooled connections crossing event loops.
-    eng = create_async_engine(TEST_URL)
+    eng = make_engine(TEST_URL)
     yield eng
     await eng.dispose()
 
