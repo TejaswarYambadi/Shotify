@@ -106,17 +106,32 @@ async def test_edit_disabled_link_returns_403_link_disabled(user_client, insert_
     assert r.status_code == 403 and r.json()["code"] == "link_disabled"
 
 
-async def test_edit_deleted_or_foreign_or_unknown_link_returns_404(client, insert_link):
+async def test_edit_deleted_or_unknown_link_returns_404(client, insert_link):
     await register_and_login(client, "a@x.io")
     gone = await insert_link("a@x.io", "gonea01", deleted=True)
-    mine = await insert_link("a@x.io", "minea01")
     r = await client.patch(f"{LINKS}/{gone}", json={"title": "x"})
     assert r.status_code == 404 and r.json()["code"] == "link_not_found"
     r = await client.patch(f"{LINKS}/{uuid.uuid4()}", json={"title": "x"})
     assert r.status_code == 404
     assert (await client.patch(f"{LINKS}/garbage", json={"title": "x"})).status_code == 404
+
+
+async def test_edit_foreign_link_returns_404_and_changes_nothing(
+    client, insert_link, db_session
+):
+    await register_and_login(client, "a@x.io")
+    mine = await insert_link("a@x.io", "minea01")
     await register_and_login(client, "b@x.io")
-    assert (await client.patch(f"{LINKS}/{mine}", json={"title": "x"})).status_code == 404
+    body = {"title": "hijack", "destination_url": "https://evil.example.com/"}
+    r = await client.patch(f"{LINKS}/{mine}", json=body)
+    assert r.status_code == 404 and r.json()["code"] == "link_not_found"
+    row = (
+        await db_session.execute(
+            text("SELECT title, destination_url, destination_version FROM links WHERE id=:i"),
+            {"i": mine},
+        )
+    ).one()
+    assert tuple(row) == (None, "https://example.com/p", 1)  # row exists, untouched
 
 
 async def _seed_60_edits(user_client, db_session):
@@ -133,6 +148,7 @@ async def _seed_60_edits(user_client, db_session):
     await db_session.execute(
         text("UPDATE links SET destination_version = 61 WHERE id = :l"), {"l": link["id"]}
     )
+    await db_session.commit()  # keep seeds across a service rollback() on the 429 path
     return link
 
 
@@ -143,10 +159,6 @@ async def test_edit_rate_limit_61st_per_hour_returns_429(user_client, db_session
     link = await _seed_60_edits(user_client, db_session)
     r = await user_client.patch(f"{LINKS}/{link['id']}", json=NEW_URL)
     assert r.status_code == 429 and r.headers["retry-after"].isdigit()
-
-
-async def test_edit_limit_ignores_title_edits_and_expired_edits(user_client, db_session):
-    link = await _seed_60_edits(user_client, db_session)
     # Title-only edits are not destination edits: allowed at the limit.
     r = await user_client.patch(f"{LINKS}/{link['id']}", json={"title": "ok"})
     assert r.status_code == 200
@@ -181,14 +193,32 @@ async def test_delete_is_idempotent_and_keeps_first_deleted_at(user_client, db_s
     assert first == await _scalar(db_session, sql, {"i": link["id"]})
 
 
-async def test_delete_and_restore_foreign_or_unknown_return_404(client, insert_link):
+async def test_delete_unknown_or_malformed_returns_404(user_client):
+    assert (await user_client.delete(f"{LINKS}/{uuid.uuid4()}")).status_code == 404
+    assert (await user_client.delete(f"{LINKS}/garbage")).status_code == 404
+    assert (await user_client.post(f"{LINKS}/garbage/restore")).status_code == 404
+
+
+async def test_delete_foreign_link_returns_404_and_keeps_it_active(
+    client, insert_link, db_session
+):
     await register_and_login(client, "a@x.io")
     lid = await insert_link("a@x.io", "dela001")
     await register_and_login(client, "b@x.io")
     assert (await client.delete(f"{LINKS}/{lid}")).status_code == 404
-    assert (await client.delete(f"{LINKS}/{uuid.uuid4()}")).status_code == 404
-    assert (await client.delete(f"{LINKS}/garbage")).status_code == 404
+    deleted_at = await _scalar(db_session, "SELECT deleted_at FROM links WHERE id=:i", {"i": lid})
+    assert deleted_at is None
+
+
+async def test_restore_foreign_deleted_link_returns_404_and_stays_deleted(
+    client, insert_link, db_session
+):
+    await register_and_login(client, "a@x.io")
+    lid = await insert_link("a@x.io", "resa001", deleted=True)
+    await register_and_login(client, "b@x.io")
     assert (await client.post(f"{LINKS}/{lid}/restore")).status_code == 404
+    deleted_at = await _scalar(db_session, "SELECT deleted_at FROM links WHERE id=:i", {"i": lid})
+    assert deleted_at is not None
 
 
 async def test_restore_not_deleted_returns_404(user_client):

@@ -57,6 +57,10 @@ def insert_link(db_session):
                 "e": owner_email,
             },
         )
-        return str(row.scalar_one())
+        link_id = str(row.scalar_one())
+        # Release the session's savepoint so a service-level rollback() (error
+        # paths) cannot discard seeded rows; the outer test txn still rolls back.
+        await db_session.commit()
+        return link_id
 
     return _insert
