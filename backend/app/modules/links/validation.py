@@ -8,6 +8,7 @@ from app.core.errors import ValidationFailed
 
 MAX_URL_LENGTH = 2048
 ALIAS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$")
+HOST_RE = re.compile(r"[a-z0-9._-]+")
 RESERVED_ALIASES = frozenset(
     {"api", "app", "admin", "health", "docs", "static", "assets", "favicon.ico", "robots.txt"}
 )
@@ -30,7 +31,13 @@ def _to_ascii_host(host: str) -> str:
         ascii_host = host.encode("idna").decode("ascii")
     except UnicodeError:
         raise _bad_url("missing_host", "The URL host is not a valid hostname.") from None
-    if len(ascii_host) > 253:
+    # Reject characters browsers would reinterpret (backslash, %, quotes, ...);
+    # a bare dot is not a host.
+    if (
+        len(ascii_host) > 253
+        or not HOST_RE.fullmatch(ascii_host)
+        or not ascii_host.rstrip(".")
+    ):
         raise _bad_url("missing_host", "The URL host is not a valid hostname.")
     return ascii_host
 
@@ -70,13 +77,18 @@ def validate_destination(url: str, public_host: str) -> str:
         raise _bad_url("credentials_not_allowed", "URLs with a username or password are not allowed.")
 
     ascii_host = _to_ascii_host(host)
-    if ascii_host == public_host.strip().lower():
+    # A trailing dot (FQDN form) names the same host, so ignore it here.
+    if ascii_host.rstrip(".") == public_host.strip().lower().rstrip("."):
         raise _bad_url("self_referential", "The URL must not point to LinkForge itself.")
 
     host_text = f"[{ascii_host}]" if ":" in ascii_host else ascii_host
-    return urlunsplit(
+    normalized = urlunsplit(
         (scheme, host_text + _port_text(parts.netloc), parts.path, parts.query, parts.fragment)
     )
+    # Punycode can expand the host; the DB CHECK applies to the stored form.
+    if len(normalized) > MAX_URL_LENGTH:
+        raise _bad_url("too_long", f"The URL must be at most {MAX_URL_LENGTH} characters.")
+    return normalized
 
 
 def normalize_alias(alias: str) -> str:

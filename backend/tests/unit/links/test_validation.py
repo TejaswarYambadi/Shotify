@@ -149,3 +149,41 @@ def test_all_reserved_words_rejected(word):
     with pytest.raises(ValidationFailed) as e:
         normalize_alias(word)
     assert e.value.code == "reserved"
+
+
+def test_self_referential_with_trailing_dot():
+    assert code_of("https://linkforge.local./x")[0] == "self_referential"
+    assert code_of("https://linkforge.local/x", "linkforge.local.")[0] == "self_referential"
+
+
+@pytest.mark.parametrize("bad", ["\\", "%", "<", '"', "'"])
+def test_rejects_invalid_host_characters(bad):
+    assert code_of(f"https://linkforge.local{bad}x/y")[0] == "missing_host"
+    assert code_of(f"https://exa{bad}mple.com/")[0] == "missing_host"
+
+
+def test_backslash_host_cannot_bypass_self_check():
+    assert code_of(r"https://linkforge.local\x")[0] == "missing_host"
+
+
+def test_rejects_dot_only_host():
+    assert code_of("https://./x")[0] == "missing_host"
+
+
+def test_valid_hosts_still_pass():
+    assert validate("https://a-b_c.example.com./x") == "https://a-b_c.example.com./x"
+    assert validate("http://127.0.0.1:80/x") == "http://127.0.0.1:80/x"
+    assert validate("https://[::1]/") == "https://[::1]/"
+
+
+def test_too_long_after_idn_expansion():
+    prefix = "https://bücher.de/"
+    url = prefix + "x" * (2048 - len(prefix))
+    assert len(url) == 2048
+    assert code_of(url) == ("too_long", "destination_url")
+
+
+def test_idn_at_limit_after_normalization_is_accepted():
+    prefix = "https://xn--bcher-kva.de/"
+    url = prefix + "x" * (2048 - len(prefix))
+    assert validate(url) == url
