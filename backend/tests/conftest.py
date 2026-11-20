@@ -1,0 +1,128 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+# Must run before any app import: point the app and alembic at the test DB.
+os.environ["ENV"] = "test"
+os.environ["DATABASE_URL"] = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+asyncpg://linkforge:linkforge@postgres:5432/linkforge_test",
+)
+os.environ.setdefault("SECRET_KEY", "test-only-secret-key-0123456789-abcdefghij")
+
+import httpx  # noqa: E402
+import pytest  # noqa: E402
+import pytest_asyncio  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.ext.asyncio import (  # noqa: E402
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from app.core.config import get_settings  # noqa: E402
+from app.core.db import get_session  # noqa: E402
+from app.main import create_app  # noqa: E402
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+TEST_URL = os.environ["DATABASE_URL"]
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrated_db():
+    """Migrate the test database once per session."""
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=BACKEND_DIR,
+        check=True,
+        env=os.environ.copy(),
+    )
+
+
+@pytest_asyncio.fixture
+async def engine():
+    # Per-test engine: avoids pooled connections crossing event loops.
+    eng = create_async_engine(TEST_URL)
+    yield eng
+    await eng.dispose()
+
+
+@pytest_asyncio.fixture
+async def db_session(engine):
+    """One connection per test; outer transaction rolled back at the end."""
+    async with engine.connect() as conn:
+        outer = await conn.begin()
+        session = AsyncSession(
+            bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False
+        )
+        try:
+            yield session
+        finally:
+            await session.close()
+            await outer.rollback()
+
+
+def _http_client(app) -> httpx.AsyncClient:
+    return httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://testserver",
+        headers={"Origin": get_settings().ALLOWED_ORIGIN},
+    )
+
+
+@pytest_asyncio.fixture
+async def client(db_session):
+    app = create_app()
+
+    async def _override():
+        yield db_session
+
+    app.dependency_overrides[get_session] = _override
+    async with _http_client(app) as c:
+        c.app = app  # exposed so fixtures can alter overrides
+        yield c
+
+
+@pytest_asyncio.fixture
+async def committed_client(engine):
+    """Real committed sessions; all tables truncated afterwards."""
+    maker = async_sessionmaker(engine, expire_on_commit=False)
+    app = create_app()
+
+    async def _override():
+        async with maker() as s:
+            yield s
+
+    app.dependency_overrides[get_session] = _override
+    try:
+        async with _http_client(app) as c:
+            yield c
+    finally:
+        async with engine.begin() as conn:
+            rows = await conn.execute(
+                text(
+                    "SELECT tablename FROM pg_tables WHERE schemaname='public' "
+                    "AND tablename <> 'alembic_version'"
+                )
+            )
+            names = [f'"{r[0]}"' for r in rows]
+            if names:
+                await conn.execute(
+                    text(f"TRUNCATE {', '.join(names)} RESTART IDENTITY CASCADE")
+                )
+
+
+@pytest_asyncio.fixture
+async def broken_db(client):
+    """Make the session's DB calls fail, simulating an unreachable database."""
+
+    class _Dead:
+        async def execute(self, *args, **kwargs):
+            raise ConnectionRefusedError("db down")
+
+    async def _dead():
+        yield _Dead()
+
+    client.app.dependency_overrides[get_session] = _dead
+    yield

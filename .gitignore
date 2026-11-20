@@ -28,3 +28,6 @@ test-results/
 # ── OS / editor ──────────────────────────────────────────
 .DS_Store
 Thumbs.db
+
+# GeoIP database (downloaded, not committed)
+backend/data/
