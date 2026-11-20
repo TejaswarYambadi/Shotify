@@ -9,14 +9,22 @@ from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.security import client_ip
 from app.modules.auth import service
-from app.modules.auth.dependencies import current_auth
-from app.modules.auth.schemas import LoginIn, MeOut, MessageOut, RegisterIn
+from app.modules.auth.dependencies import context_active, context_allow_pending
+from app.modules.auth.schemas import (
+    ChangePasswordIn,
+    DeletionRequestIn,
+    LoginIn,
+    MeOut,
+    MessageOut,
+    RegisterIn,
+)
 from app.modules.auth.service import AuthContext
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 me_router = APIRouter(prefix="/api/v1", tags=["auth"])
 
 REGISTER_MESSAGE = "Registration received. Log in to continue."
+DELETION_MESSAGE = "Account scheduled for deletion. Log in within 30 days to cancel."
 
 
 def _me(ctx: AuthContext) -> MeOut:
@@ -71,19 +79,60 @@ async def login(
     return _me(result.context)
 
 
+def _clear_cookie(response: Response) -> None:
+    response.delete_cookie(service.SESSION_COOKIE, **_cookie_attrs())
+
+
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(
-    ctx: AuthContext = Depends(current_auth),
-    session: AsyncSession = Depends(get_session),
+    request: Request, session: AsyncSession = Depends(get_session)
 ) -> Response:
-    """Revoke the current session (pending-deletion users too) and clear the cookie."""
-    await service.logout(session, ctx.token_hash)
+    """Idempotent: revoke the cookie's session if any, always 204 and clear the cookie."""
+    await service.logout(session, request.cookies.get(service.SESSION_COOKIE))
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
-    response.delete_cookie(service.SESSION_COOKIE, **_cookie_attrs())
+    _clear_cookie(response)
     return response
 
 
 @me_router.get("/me", response_model=MeOut)
-async def me(ctx: AuthContext = Depends(current_auth)) -> MeOut:
+async def me(ctx: AuthContext = Depends(context_allow_pending)) -> MeOut:
     """The current user; works for pending-deletion users too (A1)."""
     return _me(ctx)
+
+
+@me_router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(
+    data: ChangePasswordIn,
+    ctx: AuthContext = Depends(context_active),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    """Change password; this session stays, all other sessions are revoked."""
+    await service.change_password(session, ctx, data)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@me_router.post(
+    "/me/deletion-request",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=MessageOut,
+)
+async def request_deletion(
+    data: DeletionRequestIn,
+    response: Response,
+    ctx: AuthContext = Depends(context_active),
+    session: AsyncSession = Depends(get_session),
+) -> MessageOut:
+    """Schedule deletion in 30 days; every session is revoked, so clear the cookie."""
+    await service.request_deletion(session, ctx, data)
+    _clear_cookie(response)
+    return MessageOut(message=DELETION_MESSAGE)
+
+
+@me_router.delete("/me/deletion-request", status_code=status.HTTP_204_NO_CONTENT)
+async def cancel_deletion(
+    ctx: AuthContext = Depends(context_allow_pending),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    """Restore a pending-deletion account (204 no-op when it is not pending)."""
+    await service.cancel_deletion(session, ctx.user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

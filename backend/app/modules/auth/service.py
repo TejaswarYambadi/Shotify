@@ -4,16 +4,17 @@ import math
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.errors import RateLimited, Unauthenticated
+from app.core.errors import RateLimited, Unauthenticated, ValidationFailed
 from app.core.security import ip_fingerprint, new_session_token, sha256_bytes
 from app.modules.auth import passwords
 from app.modules.auth.models import User
 from app.modules.auth.repository import AttemptWindow, AuthRepository
-from app.modules.auth.schemas import LoginIn, RegisterIn
+from app.modules.auth.schemas import ChangePasswordIn, DeletionRequestIn, LoginIn, RegisterIn
 
 # Spec 9.1 session rules (fixed by the spec, so constants rather than settings).
 SESSION_COOKIE = "lf_session"
@@ -22,6 +23,8 @@ SESSION_IDLE_LIMIT = timedelta(days=7)  # measured from last_seen_at
 LAST_SEEN_WRITE_INTERVAL = timedelta(minutes=5)
 # A1 / 6.4: pending-deletion accounts are purged 30 days after the request.
 DELETION_GRACE = timedelta(days=30)
+# Retention (spec 6.4): auth attempts are kept 24 hours.
+ATTEMPT_RETENTION = timedelta(hours=24)
 # Longer than any real token (token_urlsafe(32) is 43 chars); bounds hashing input.
 _MAX_TOKEN_LEN = 256
 
@@ -241,7 +244,132 @@ async def resolve_session(session: AsyncSession, token: str | None) -> AuthConte
     return context
 
 
-async def logout(session: AsyncSession, token_hash: bytes) -> None:
-    """Revoke exactly the current session."""
-    await AuthRepository(session).delete_session(token_hash)
+async def logout(session: AsyncSession, token: str | None) -> None:
+    """Revoke the session named by a raw cookie token, if any. Idempotent.
+
+    An absent, unknown, expired or oversized token is simply a no-op.
+    """
+    if not token or len(token) > _MAX_TOKEN_LEN:
+        return
+    await AuthRepository(session).delete_session(sha256_bytes(token))
     await session.commit()
+
+
+def _incorrect(field: str) -> ValidationFailed:
+    return ValidationFailed(
+        "validation_failed",
+        "One or more fields are invalid.",
+        errors=[{"field": field, "message": "is incorrect"}],
+    )
+
+
+async def _verify_user_password(
+    session: AsyncSession, repo: AuthRepository, user_id: uuid.UUID, raw: str, field: str
+) -> None:
+    """Raise a 422 on ``field`` unless ``raw`` matches the user's password."""
+    user = await repo.get_user(user_id)
+    # End the read transaction so no connection idles in a transaction during Argon2.
+    await session.commit()
+    if user is None or not await passwords.verify_password(raw, user.password_hash):
+        raise _incorrect(field)
+
+
+async def change_password(
+    session: AsyncSession, ctx: AuthContext, data: ChangePasswordIn
+) -> None:
+    """Change the caller's password; keep this session, revoke all the others.
+
+    Raises:
+        ValidationFailed: current password is wrong (field ``current_password``).
+    """
+    repo = AuthRepository(session)
+    await _verify_user_password(
+        session, repo, ctx.user.id, data.current_password, "current_password"
+    )
+    new_hash = await passwords.hash_password(data.new_password)
+    await repo.set_password_hash(ctx.user.id, new_hash)
+    await repo.delete_user_sessions(ctx.user.id, except_token_hash=ctx.token_hash)
+    await session.commit()
+
+
+async def request_deletion(
+    session: AsyncSession, ctx: AuthContext, data: DeletionRequestIn
+) -> None:
+    """Schedule the account for purge (30 days) and revoke every session, this one too.
+
+    Raises:
+        ValidationFailed: password is wrong (field ``password``).
+    """
+    repo = AuthRepository(session)
+    await _verify_user_password(session, repo, ctx.user.id, data.password, "password")
+    await repo.mark_pending_deletion(ctx.user.id)
+    await repo.delete_user_sessions(ctx.user.id)
+    await session.commit()
+
+
+async def cancel_deletion(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Restore a pending-deletion account. A no-op for any other status."""
+    await AuthRepository(session).clear_pending_deletion(user_id)
+    await session.commit()
+
+
+# --- operations used by other modules via auth.public ------------------------
+# Each commits its own unit of work, like the functions above.
+
+
+async def get_user_by_email(session: AsyncSession, email: str) -> CurrentUser | None:
+    user = await AuthRepository(session).get_user_by_email(email)
+    return None if user is None else _context(user, b"").user
+
+
+async def set_status(
+    session: AsyncSession, user_id: uuid.UUID, status: Literal["active", "suspended"]
+) -> None:
+    """Activate or suspend. Suspending also revokes all of the user's sessions."""
+    repo = AuthRepository(session)
+    await repo.set_status(user_id, status)
+    if status == "suspended":
+        await repo.delete_user_sessions(user_id)
+    await session.commit()
+
+
+async def revoke_all_sessions(session: AsyncSession, user_id: uuid.UUID) -> int:
+    count = await AuthRepository(session).delete_user_sessions(user_id)
+    await session.commit()
+    return count
+
+
+async def set_password(session: AsyncSession, user_id: uuid.UUID, raw: str) -> None:
+    """Set a new password without checking the old one (admin/reset path)."""
+    password_hash = await passwords.hash_password(raw)
+    await AuthRepository(session).set_password_hash(user_id, password_hash)
+    await session.commit()
+
+
+async def set_operator(session: AsyncSession, user_id: uuid.UUID, flag: bool) -> None:
+    await AuthRepository(session).set_operator(user_id, flag)
+    await session.commit()
+
+
+async def count_operators(session: AsyncSession) -> int:
+    return await AuthRepository(session).count_operators()
+
+
+async def users_due_for_purge(session: AsyncSession, now: datetime) -> list[uuid.UUID]:
+    """Users pending deletion for at least DELETION_GRACE (30 days)."""
+    return await AuthRepository(session).users_pending_since(now - DELETION_GRACE)
+
+
+async def purge_user(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Hard-delete the user row (sessions cascade). Other modules purge their own data."""
+    await AuthRepository(session).delete_user(user_id)
+    await session.commit()
+
+
+async def delete_expired(session: AsyncSession, now: datetime) -> int:
+    """Remove expired/idle sessions and auth attempts older than 24h; returns rows removed."""
+    repo = AuthRepository(session)
+    removed = await repo.delete_expired_sessions(now, SESSION_IDLE_LIMIT)
+    removed += await repo.delete_attempts_before(now - ATTEMPT_RETENTION)
+    await session.commit()
+    return removed

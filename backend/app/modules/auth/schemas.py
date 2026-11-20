@@ -49,6 +49,16 @@ class RegisterIn(BaseModel):
         return normalize_email(v)
 
 
+class ChangePasswordIn(BaseModel):
+    # Current password: no 8-char minimum (a short one is simply "incorrect").
+    current_password: Annotated[str, Field(min_length=1, max_length=128)]
+    new_password: Password
+
+
+class DeletionRequestIn(BaseModel):
+    password: Annotated[str, Field(min_length=1, max_length=128)]
+
+
 class MessageOut(BaseModel):
     message: str
 

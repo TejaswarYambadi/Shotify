@@ -41,6 +41,15 @@ def _comparable_headers(r) -> dict[str, str]:
     }
 
 
+def _assert_cookie_cleared(r) -> None:
+    """The clearing cookie must carry the same attributes as the one set at login."""
+    morsel = _cookie(r)["lf_session"]
+    assert morsel.value == "" and int(morsel["max-age"]) == 0
+    assert morsel["path"] == "/"
+    assert morsel["httponly"] is True or morsel["httponly"] == "True"
+    assert morsel["samesite"].lower() == "lax"
+
+
 async def _scalar(db_session, sql: str, params: dict | None = None):
     return (await db_session.execute(text(sql), params or {})).scalar_one()
 
@@ -347,13 +356,38 @@ async def test_logout_deletes_session_and_later_requests_get_401(
     token = r.cookies["lf_session"]
     r = await client.post(LOGOUT)
     assert r.status_code == 204
-    morsel = _cookie(r)["lf_session"]
-    assert morsel.value == "" and int(morsel["max-age"]) == 0
+    _assert_cookie_cleared(r)
     assert await _scalar(db_session, "SELECT count(*) FROM sessions") == 0
     # Replaying the old cookie no longer works.
     client.cookies.set("lf_session", token)
     assert (await client.get(ME)).status_code == 401
-    assert (await client.post(LOGOUT)).status_code == 401
+    # Logout is idempotent: a dead cookie still gets 204 and is cleared.
+    r = await client.post(LOGOUT)
+    assert r.status_code == 204
+    _assert_cookie_cleared(r)
+
+
+@pytest.mark.parametrize("cookie", [None, "bogus-token", "x" * 5000], ids=["none", "bogus", "huge"])
+async def test_logout_without_valid_session_is_204_and_clears_cookie(client, cookie):
+    if cookie is not None:
+        client.cookies.set("lf_session", cookie)
+    r = await client.post(LOGOUT)
+    assert r.status_code == 204
+    _assert_cookie_cleared(r)
+
+
+async def test_logout_with_expired_session_deletes_row_and_clears_cookie(
+    client, db_session, make_user
+):
+    await make_user("exp@x.io")
+    await login(client, "exp@x.io")
+    await db_session.execute(
+        text("UPDATE sessions SET expires_at = now() - interval '1 second'")
+    )
+    r = await client.post(LOGOUT)
+    assert r.status_code == 204
+    _assert_cookie_cleared(r)
+    assert await _scalar(db_session, "SELECT count(*) FROM sessions") == 0
 
 
 async def test_logout_only_revokes_the_current_session(client, db_session, make_user):

@@ -1,6 +1,5 @@
 """SQLAlchemy errors must not leak bound parameters (emails, hashes) into logs."""
 
-import pytest
 from sqlalchemy import text
 
 from app.modules.auth import repository as auth_repository
@@ -30,8 +29,7 @@ async def test_forced_db_error_log_hides_bound_parameters(client, log_buffer, mo
     assert "$argon2id$" not in logs
 
 
-@pytest.mark.parametrize("env", ["dev", "test", "prod"])
-def test_engine_hides_parameters_in_every_env(env):
+def test_engine_hides_parameters():
     from app.core.db import make_engine
 
     eng = make_engine("postgresql+asyncpg://u:p@localhost:1/db")

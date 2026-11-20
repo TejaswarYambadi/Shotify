@@ -151,3 +151,89 @@ class AuthRepository:
 
     async def delete_session(self, token_hash: bytes) -> None:
         await self.session.execute(delete(Session).where(Session.token_hash == token_hash))
+
+    async def delete_user_sessions(
+        self, user_id: uuid.UUID, *, except_token_hash: bytes | None = None
+    ) -> int:
+        stmt = delete(Session).where(Session.user_id == user_id)
+        if except_token_hash is not None:
+            stmt = stmt.where(Session.token_hash != except_token_hash)
+        return (await self.session.execute(stmt)).rowcount
+
+    async def delete_expired_sessions(self, now: datetime, idle_limit: timedelta) -> int:
+        """Sessions past absolute expiry or idle beyond the limit."""
+        stmt = delete(Session).where(
+            (Session.expires_at <= now) | (Session.last_seen_at < now - idle_limit)
+        )
+        return (await self.session.execute(stmt)).rowcount
+
+    async def delete_attempts_before(self, cutoff: datetime) -> int:
+        stmt = delete(AuthAttempt).where(AuthAttempt.attempted_at < cutoff)
+        return (await self.session.execute(stmt)).rowcount
+
+    # --- account lifecycle / admin helpers ----------------------------------
+
+    async def get_user(self, user_id: uuid.UUID) -> User | None:
+        return (
+            await self.session.execute(select(User).where(User.id == user_id))
+        ).scalar_one_or_none()
+
+    async def set_password_hash(self, user_id: uuid.UUID, password_hash: str) -> None:
+        await self.session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(password_hash=password_hash, updated_at=func.now())
+        )
+
+    async def mark_pending_deletion(self, user_id: uuid.UUID) -> bool:
+        """active -> pending_deletion with deletion_requested_at=now() (CHECK needs both)."""
+        result = await self.session.execute(
+            update(User)
+            .where(User.id == user_id, User.status == "active")
+            .values(
+                status="pending_deletion",
+                deletion_requested_at=func.now(),
+                updated_at=func.now(),
+            )
+            .returning(User.id)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def clear_pending_deletion(self, user_id: uuid.UUID) -> bool:
+        """pending_deletion -> active. False when the user was not pending (no-op)."""
+        result = await self.session.execute(
+            update(User)
+            .where(User.id == user_id, User.status == "pending_deletion")
+            .values(status="active", deletion_requested_at=None, updated_at=func.now())
+            .returning(User.id)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def set_status(self, user_id: uuid.UUID, status: str) -> None:
+        """Set active/suspended; always clears deletion_requested_at (CHECK invariant)."""
+        await self.session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(status=status, deletion_requested_at=None, updated_at=func.now())
+        )
+
+    async def set_operator(self, user_id: uuid.UUID, flag: bool) -> None:
+        await self.session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(is_operator=flag, updated_at=func.now())
+        )
+
+    async def count_operators(self) -> int:
+        stmt = select(func.count()).select_from(User).where(User.is_operator.is_(True))
+        return (await self.session.execute(stmt)).scalar_one()
+
+    async def users_pending_since(self, cutoff: datetime) -> list[uuid.UUID]:
+        stmt = select(User.id).where(
+            User.status == "pending_deletion", User.deletion_requested_at <= cutoff
+        )
+        return list((await self.session.execute(stmt)).scalars())
+
+    async def delete_user(self, user_id: uuid.UUID) -> None:
+        """Delete the user row; sessions go with it (ON DELETE CASCADE)."""
+        await self.session.execute(delete(User).where(User.id == user_id))
