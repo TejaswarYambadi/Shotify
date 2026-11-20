@@ -195,3 +195,31 @@ async def test_non_ascii_destination_is_percent_encoded_not_500(client, db_sessi
     r = await client.get("/uni-code", follow_redirects=False)
     assert r.status_code == 302
     assert r.headers["location"] == "https://example.com/caf%C3%A9?q=1"
+
+
+async def test_db_session_released_before_background_click(
+    client, db_session, monkeypatch
+):
+    """The request's session must be finished before record_click runs, so the
+    pooled connection is not held idle-in-transaction through analytics."""
+    from app.core.db import get_session
+
+    state = {"released": False}
+    seen = []
+
+    async def _tracked_session():
+        try:
+            yield db_session
+        finally:
+            state["released"] = True
+
+    async def _spy(data):
+        seen.append(state["released"])
+
+    client.app.dependency_overrides[get_session] = _tracked_session
+    monkeypatch.setattr(analytics_public, "record_click", _spy)
+    owner = await _user(db_session)
+    await _link(db_session, owner, "rel-code")
+    r = await client.get("/rel-code", follow_redirects=False)
+    assert r.status_code == 302
+    assert seen == [True]

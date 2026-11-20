@@ -42,7 +42,10 @@ async def redirect(
     code: str,
     request: Request,
     background_tasks: BackgroundTasks,
-    session: AsyncSession = Depends(get_session),
+    # scope="function": the session closes when the handler returns, BEFORE the
+    # background click task runs (default request scope would hold the pooled
+    # connection idle-in-transaction until record_click finishes).
+    session: AsyncSession = Depends(get_session, scope="function"),
 ) -> Response:
     code = code.lower()
     if not _CODE_RE.fullmatch(code):
