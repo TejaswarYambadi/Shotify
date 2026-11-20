@@ -3,7 +3,9 @@
 Also published (as database schema, not Python): the read-only view
 ``auth_user_status (user_id, is_active)``, joined by links.resolve_code().
 
-Every function takes the AsyncSession first and commits its own unit of work.
+Every function takes the AsyncSession first. Write functions execute only and never
+commit (R6): the caller owns the transaction, so changes compose atomically with
+the caller's other writes (audit rows, link purges) and batches can be rolled back.
 """
 
 from app.modules.auth.dependencies import require_user, require_user_allow_pending

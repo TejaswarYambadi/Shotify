@@ -299,3 +299,72 @@ async def test_delete_expired_removes_expired_sessions_and_old_attempts(
         )
         == 0
     )
+
+
+# --- R6: public mutators never commit; the caller owns the transaction -----
+
+_STALE = timedelta(days=40)
+
+
+async def _snapshot(db_session) -> tuple:
+    users = (
+        await db_session.execute(
+            text(
+                "SELECT email, status, is_operator, password_hash, deletion_requested_at "
+                "FROM users ORDER BY email"
+            )
+        )
+    ).all()
+    sessions = await _scalar(db_session, "SELECT count(*) FROM sessions")
+    attempts = await _scalar(db_session, "SELECT count(*) FROM auth_attempts")
+    return tuple(tuple(r) for r in users), sessions, attempts
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda s, uid: public.set_status(s, uid, "suspended"),
+        lambda s, uid: public.revoke_all_sessions(s, uid),
+        lambda s, uid: public.set_password(s, uid, NEW_PW),
+        lambda s, uid: public.set_operator(s, uid, True),
+        lambda s, uid: public.purge_user(s, uid),
+        lambda s, uid: public.delete_expired(s, datetime.now(timezone.utc) + _STALE),
+    ],
+    ids=[
+        "set_status",
+        "revoke_all_sessions",
+        "set_password",
+        "set_operator",
+        "purge_user",
+        "delete_expired",
+    ],
+)
+async def test_public_mutators_do_not_commit_so_caller_rollback_undoes_them(
+    client, db_session, make_user, mutate
+):
+    await make_user("rb@x.io")
+    await login(client, "rb@x.io")  # leaves a session and an attempt row
+    uid = await _user_id(db_session, "rb@x.io")
+    await db_session.commit()  # setup is durable; anything after is the caller's txn
+    before = await _snapshot(db_session)
+
+    await mutate(db_session, uid)
+    assert await _snapshot(db_session) != before  # the change happened in-transaction
+    await db_session.rollback()
+
+    assert await _snapshot(db_session) == before
+
+
+async def test_composite_admin_change_is_atomic_when_caller_rolls_back(
+    client, db_session, make_user
+):
+    """set_password + revoke_all_sessions in one caller transaction: all or nothing."""
+    await make_user("at@x.io")
+    await login(client, "at@x.io")
+    uid = await _user_id(db_session, "at@x.io")
+    await db_session.commit()
+    before = await _snapshot(db_session)
+    await public.set_password(db_session, uid, NEW_PW)
+    await public.revoke_all_sessions(db_session, uid)
+    await db_session.rollback()
+    assert await _snapshot(db_session) == before

@@ -314,7 +314,8 @@ async def cancel_deletion(session: AsyncSession, user_id: uuid.UUID) -> None:
 
 
 # --- operations used by other modules via auth.public ------------------------
-# Each commits its own unit of work, like the functions above.
+# R6: these only execute (no commit); the caller owns the
+# transaction (commit/rollback), so they compose atomically with other writes.
 
 
 async def get_user_by_email(session: AsyncSession, email: str) -> CurrentUser | None:
@@ -330,12 +331,10 @@ async def set_status(
     await repo.set_status(user_id, status)
     if status == "suspended":
         await repo.delete_user_sessions(user_id)
-    await session.commit()
 
 
 async def revoke_all_sessions(session: AsyncSession, user_id: uuid.UUID) -> int:
     count = await AuthRepository(session).delete_user_sessions(user_id)
-    await session.commit()
     return count
 
 
@@ -343,12 +342,10 @@ async def set_password(session: AsyncSession, user_id: uuid.UUID, raw: str) -> N
     """Set a new password without checking the old one (admin/reset path)."""
     password_hash = await passwords.hash_password(raw)
     await AuthRepository(session).set_password_hash(user_id, password_hash)
-    await session.commit()
 
 
 async def set_operator(session: AsyncSession, user_id: uuid.UUID, flag: bool) -> None:
     await AuthRepository(session).set_operator(user_id, flag)
-    await session.commit()
 
 
 async def count_operators(session: AsyncSession) -> int:
@@ -363,7 +360,6 @@ async def users_due_for_purge(session: AsyncSession, now: datetime) -> list[uuid
 async def purge_user(session: AsyncSession, user_id: uuid.UUID) -> None:
     """Hard-delete the user row (sessions cascade). Other modules purge their own data."""
     await AuthRepository(session).delete_user(user_id)
-    await session.commit()
 
 
 async def delete_expired(session: AsyncSession, now: datetime) -> int:
@@ -371,5 +367,4 @@ async def delete_expired(session: AsyncSession, now: datetime) -> int:
     repo = AuthRepository(session)
     removed = await repo.delete_expired_sessions(now, SESSION_IDLE_LIMIT)
     removed += await repo.delete_attempts_before(now - ATTEMPT_RETENTION)
-    await session.commit()
     return removed
