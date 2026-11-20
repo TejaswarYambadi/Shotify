@@ -96,6 +96,7 @@ async def committed_client(engine):
     app.dependency_overrides[get_session] = _override
     try:
         async with _http_client(app) as c:
+            c.app = app  # lets tests open extra clients (other users) on the same app
             yield c
     finally:
         async with engine.begin() as conn:

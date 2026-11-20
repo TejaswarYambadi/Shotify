@@ -1,9 +1,12 @@
 """Task 7: create, get, list/search, alias availability, links.public."""
 
 import asyncio
+import base64
 import uuid
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
+import httpx
 import pytest
 from sqlalchemy import text
 
@@ -229,7 +232,9 @@ async def test_alias_availability_reports_taken_reserved_invalid(user_client, db
     assert await check("-bad-") == {"available": False, "reason": "invalid_format"}
 
 
-async def test_alias_availability_rate_limited_61st_per_minute(user_client):
+async def test_alias_availability_rate_limited_61st_per_minute(user_client, monkeypatch):
+    # Freeze the limiter's clock so a minute rollover mid-test cannot reset the bucket.
+    monkeypatch.setattr(links_service, "time", SimpleNamespace(time=lambda: 1_000_000.0))
     for _ in range(60):
         r = await user_client.get("/api/v1/aliases/free-name/availability")
         assert r.status_code == 200
@@ -269,3 +274,35 @@ async def test_concurrent_same_alias_one_201_one_409(committed_client):
         *(_create(committed_client, alias="race-alias") for _ in range(2))
     )
     assert sorted(r.status_code for r in results) == [201, 409]
+
+
+@pytest.mark.committed
+async def test_concurrent_same_alias_different_users_one_201_one_409(committed_client):
+    """Different users take different advisory locks, so the race reaches ON CONFLICT."""
+    second = httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=committed_client.app),
+        base_url="http://testserver",
+        headers=dict(committed_client.headers),
+    )
+    async with second:
+        await register_and_login(committed_client, "r1@x.io")
+        await register_and_login(second, "r2@x.io")
+        results = await asyncio.gather(
+            _create(committed_client, alias="cross-race"),
+            _create(second, alias="cross-race"),
+        )
+    assert sorted(r.status_code for r in results) == [201, 409]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "0001-01-01T00:00:00+14:00",  # UTC conversion underflows -> OverflowError
+        "9999-12-31T23:59:59-14:00",  # UTC conversion overflows -> OverflowError
+        "2026-01-01T00:00:00",  # naive timestamp is never issued by us
+    ],
+)
+async def test_forged_extreme_cursor_returns_422_not_500(user_client, raw):
+    cursor = base64.urlsafe_b64encode(f"{raw}|{uuid.uuid4()}".encode()).decode()
+    r = await user_client.get(LINKS, params={"cursor": cursor})
+    assert r.status_code == 422 and r.json()["code"] == "invalid_cursor"

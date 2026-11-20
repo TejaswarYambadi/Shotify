@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import func, or_, select, text, tuple_
+from sqlalchemy import func, or_, select, text, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -141,3 +141,109 @@ async def list_links(
         stmt = stmt.where(tuple_(Link.created_at, Link.id) < tuple_(*after))
     stmt = stmt.order_by(Link.created_at.desc(), Link.id.desc()).limit(limit + 1)
     return list((await session.execute(stmt)).scalars())
+
+
+async def lock_user_link_edits(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Serialize this user's destination edits until commit (advisory lock)."""
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"link_edit:{user_id}"},
+    )
+
+
+async def get_owned_for_update(
+    session: AsyncSession, owner_id: uuid.UUID, link_id: uuid.UUID
+) -> Link | None:
+    """Owner's link row locked FOR UPDATE; populate_existing refreshes stale state."""
+    return (
+        await session.execute(
+            select(Link)
+            .where(Link.id == link_id, Link.owner_id == owner_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one_or_none()
+
+
+async def recent_edit_stats(
+    session: AsyncSession, user_id: uuid.UUID, window: timedelta
+) -> tuple[int, datetime | None]:
+    """(count, oldest created_at) of the user's edits (version > 1) in the window."""
+    row = (
+        await session.execute(
+            select(func.count(), func.min(LinkDestination.created_at)).where(
+                LinkDestination.changed_by == user_id,
+                LinkDestination.version > 1,
+                LinkDestination.created_at > func.now() - window,
+            )
+        )
+    ).one()
+    return row[0], row[1]
+
+
+async def add_destination_version(
+    session: AsyncSession, link: Link, *, url: str, changed_by: uuid.UUID
+) -> None:
+    """Append version n+1, point the link at it. Caller holds the row lock."""
+    version = link.destination_version + 1
+    session.add(
+        LinkDestination(link_id=link.id, version=version, url=url, changed_by=changed_by)
+    )
+    link.destination_url = url
+    link.destination_version = version
+    await session.flush()
+
+
+async def touch(session: AsyncSession, link: Link) -> None:
+    """Bump updated_at and flush pending attribute changes; reload server values."""
+    link.updated_at = func.now()
+    await session.flush()
+    await session.refresh(link)
+
+
+async def history_rows(
+    session: AsyncSession, link_id: uuid.UUID
+) -> list[tuple[int, str, str | None, uuid.UUID, datetime]]:
+    """(version, url, previous_url, changed_by, created_at), newest first."""
+    prev = func.lag(LinkDestination.url).over(order_by=LinkDestination.version)
+    rows = await session.execute(
+        select(
+            LinkDestination.version,
+            LinkDestination.url,
+            prev.label("previous_url"),
+            LinkDestination.changed_by,
+            LinkDestination.created_at,
+        )
+        .where(LinkDestination.link_id == link_id)
+        .order_by(LinkDestination.version.desc())
+    )
+    return [tuple(r) for r in rows]
+
+
+async def mark_deleted(session: AsyncSession, link: Link) -> None:
+    """Soft-delete; an already-deleted link keeps its first deleted_at."""
+    if link.deleted_at is None:
+        link.deleted_at = func.now()
+        await touch(session, link)
+
+
+async def clear_deleted(session: AsyncSession, link: Link) -> None:
+    link.deleted_at = None
+    await touch(session, link)
+
+
+async def get_by_code(session: AsyncSession, code: str) -> Link | None:
+    return (
+        await session.execute(select(Link).where(Link.code == code))
+    ).scalar_one_or_none()
+
+
+async def set_disabled_at(
+    session: AsyncSession, link_id: uuid.UUID, disabled: bool
+) -> None:
+    await session.execute(
+        update(Link)
+        .where(Link.id == link_id)
+        .values(disabled_at=func.now() if disabled else None)
+    )
+    await session.flush()

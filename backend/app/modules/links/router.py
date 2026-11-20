@@ -11,8 +11,10 @@ from app.modules.links import service
 from app.modules.links.schemas import (
     AliasAvailabilityOut,
     CreateLinkIn,
+    HistoryOut,
     LinkOut,
     LinkPage,
+    UpdateLinkIn,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["links"])
@@ -58,3 +60,40 @@ async def alias_availability(
     session: AsyncSession = Depends(get_session),
 ) -> AliasAvailabilityOut:
     return await service.alias_availability(session, user, alias)
+
+
+@router.patch("/links/{link_id}", response_model=LinkOut)
+async def update_link(
+    link_id: str,
+    data: UpdateLinkIn,
+    user: CurrentUser = Depends(require_user),
+    session: AsyncSession = Depends(get_session),
+) -> LinkOut:
+    return await service.update_link(session, user, link_id, data)
+
+
+@router.get("/links/{link_id}/history", response_model=HistoryOut)
+async def link_history(
+    link_id: str,
+    user: CurrentUser = Depends(require_user),
+    session: AsyncSession = Depends(get_session),
+) -> HistoryOut:
+    return await service.link_history(session, user, link_id)
+
+
+@router.delete("/links/{link_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_link(
+    link_id: str,
+    user: CurrentUser = Depends(require_user),
+    session: AsyncSession = Depends(get_session),
+) -> None:
+    await service.delete_link(session, user, link_id)
+
+
+@router.post("/links/{link_id}/restore", response_model=LinkOut)
+async def restore_link(
+    link_id: str,
+    user: CurrentUser = Depends(require_user),
+    session: AsyncSession = Depends(get_session),
+) -> LinkOut:
+    return await service.restore_link(session, user, link_id)

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 LinkStatus = Literal["active", "deleted", "disabled"]
 AliasReason = Literal["taken", "reserved", "invalid_format"]
@@ -51,3 +51,36 @@ class LinkPage(BaseModel):
 class AliasAvailabilityOut(BaseModel):
     available: bool
     reason: AliasReason | None
+
+
+class UpdateLinkIn(BaseModel):
+    """PATCH body. Unknown keys (code, alias, ...) are rejected with a 422."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    destination_url: str | None = None
+    title: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _at_least_one_field(self) -> "UpdateLinkIn":
+        if not self.model_fields_set:
+            raise ValueError("provide destination_url and/or title")
+        return self
+
+    @field_validator("title")
+    @classmethod
+    def _blank_title_is_none(cls, v: str | None) -> str | None:
+        v = v.strip() if v else v
+        return v or None
+
+
+class DestinationVersionOut(BaseModel):
+    version: int
+    url: str
+    previous_url: str | None
+    changed_by: uuid.UUID
+    created_at: datetime
+
+
+class HistoryOut(BaseModel):
+    items: list[DestinationVersionOut]
