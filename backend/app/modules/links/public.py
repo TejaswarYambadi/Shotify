@@ -43,8 +43,6 @@ async def owned_link_ids(
     return await repository.owned_ids(session, owner_id, ids)
 
 
-
-
 @dataclass(frozen=True, slots=True)
 class DestinationVersion:
     version: int
@@ -96,13 +94,64 @@ async def get_link_by_code(session: AsyncSession, code: str) -> LinkAdminView | 
     )
 
 
+@dataclass(frozen=True, slots=True)
+class Target:
+    """An active link: where to redirect and which destination version served."""
+
+    link_id: uuid.UUID
+    url: str
+    version: int
+
+
+@dataclass(frozen=True, slots=True)
+class Unavailable:
+    """The code was issued but cannot redirect. The reason is deliberately not exposed."""
+
+
+@dataclass(frozen=True, slots=True)
+class NotFoundCode:
+    """The code was never issued."""
+
+
+UNAVAILABLE = Unavailable()
+NOT_FOUND_CODE = NotFoundCode()
+
+
+async def resolve_code(
+    session: AsyncSession, code: str
+) -> Target | Unavailable | NotFoundCode:
+    """Resolve a (normalised) short code with a single query. Read-only; no commit.
+
+    Unavailable covers: code without a link, retired code, deleted or disabled
+    link, and an owner who is not active. Callers must not distinguish them.
+    """
+    row = await repository.resolve_code_row(session, code)
+    if row is None:
+        return NOT_FOUND_CODE
+    if (
+        row.link_id is None
+        or row.retired_at is not None
+        or row.deleted_at is not None
+        or row.disabled_at is not None
+        or row.is_active is not True
+    ):
+        return UNAVAILABLE
+    return Target(row.link_id, row.destination_url, row.destination_version)
+
+
 __all__ = [
+    "NOT_FOUND_CODE",
+    "UNAVAILABLE",
     "DestinationVersion",
     "LinkAdminView",
     "LinkRef",
+    "NotFoundCode",
+    "Target",
+    "Unavailable",
     "get_link_by_code",
     "get_owned_link",
     "history",
     "owned_link_ids",
+    "resolve_code",
     "set_disabled",
 ]

@@ -32,6 +32,10 @@ async def client_with_raising_route(client):
     app.add_api_route("/boom-unknown", boom_unknown)
     app.add_api_route("/boom-rate", boom_rate)
     app.add_api_route("/needs-int", needs_int)
+    # The redirect catch-all /{code} is registered last; test routes must precede it.
+    added = app.router.routes[-4:]
+    del app.router.routes[-4:]
+    app.router.routes[0:0] = added
     return client
 
 

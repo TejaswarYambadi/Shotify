@@ -23,7 +23,11 @@ dev = [
     "pytest-asyncio>=0.24,<2",
     "pytest-cov>=6,<8",
     "httpx>=0.27,<1",
+    "import-linter>=2.1,<3",
 ]
+
+[tool.setuptools.package-data]
+"app.modules.redirect" = ["*.html"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

@@ -1,0 +1,95 @@
+# Module-boundary contracts (spec 5.1 / 5.3). Run: lint-imports (from backend/).
+# NOTE: the future `admin` module (Task 12) is listed as an OPTIONAL layer
+# (parentheses) so it is enforced as soon as it exists and tolerated until then.
+[importlinter]
+root_package = app
+
+[importlinter:contract:layers]
+name = Module dependency direction: admin > redirect > analytics > links > auth
+type = layers
+containers =
+    app.modules
+layers =
+    (admin)
+    redirect
+    analytics
+    links
+    auth
+
+[importlinter:contract:auth-independent]
+name = auth imports no other module
+type = forbidden
+source_modules =
+    app.modules.auth
+forbidden_modules =
+    app.modules.links
+    app.modules.analytics
+    app.modules.redirect
+allow_indirect_imports = True
+
+[importlinter:contract:redirect-only-links-analytics]
+name = redirect depends only on links and analytics (never auth directly)
+type = forbidden
+source_modules =
+    app.modules.redirect
+forbidden_modules =
+    app.modules.auth
+allow_indirect_imports = True
+
+# Cross-module imports may only target <module>.public. One contract per source
+# module so its own models/repository/service stay importable from inside it.
+[importlinter:contract:auth-no-foreign-internals]
+name = auth uses only other modules' public.py
+type = forbidden
+source_modules =
+    app.modules.auth
+forbidden_modules =
+    app.modules.*.models
+    app.modules.*.repository
+    app.modules.*.service
+allow_indirect_imports = True
+ignore_imports =
+    app.modules.auth.** -> app.modules.auth.**
+unmatched_ignore_imports_alerting = none
+
+[importlinter:contract:links-no-foreign-internals]
+name = links uses only other modules' public.py
+type = forbidden
+source_modules =
+    app.modules.links
+forbidden_modules =
+    app.modules.*.models
+    app.modules.*.repository
+    app.modules.*.service
+allow_indirect_imports = True
+ignore_imports =
+    app.modules.links.** -> app.modules.links.**
+unmatched_ignore_imports_alerting = none
+
+[importlinter:contract:analytics-no-foreign-internals]
+name = analytics uses only other modules' public.py
+type = forbidden
+source_modules =
+    app.modules.analytics
+forbidden_modules =
+    app.modules.*.models
+    app.modules.*.repository
+    app.modules.*.service
+allow_indirect_imports = True
+ignore_imports =
+    app.modules.analytics.** -> app.modules.analytics.**
+unmatched_ignore_imports_alerting = none
+
+[importlinter:contract:redirect-no-foreign-internals]
+name = redirect uses only other modules' public.py
+type = forbidden
+source_modules =
+    app.modules.redirect
+forbidden_modules =
+    app.modules.*.models
+    app.modules.*.repository
+    app.modules.*.service
+allow_indirect_imports = True
+ignore_imports =
+    app.modules.redirect.** -> app.modules.redirect.**
+unmatched_ignore_imports_alerting = none

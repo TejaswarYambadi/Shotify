@@ -11,6 +11,7 @@ from app.core.middleware import (
 )
 from app.modules.auth import router as auth_router
 from app.modules.links import router as links_router
+from app.modules.redirect import router as redirect_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,4 +33,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router.router)
     app.include_router(auth_router.me_router)
     app.include_router(links_router.router)
+    app.include_router(redirect_router.router)  # LAST: /{code} must not shadow /api, /health
     return app

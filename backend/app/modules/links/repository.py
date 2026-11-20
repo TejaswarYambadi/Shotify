@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import func, or_, select, text, tuple_, update
+from sqlalchemy import Row, func, or_, select, text, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -247,3 +247,26 @@ async def set_disabled_at(
         .values(disabled_at=func.now() if disabled else None)
     )
     await session.flush()
+
+
+async def resolve_code_row(session: AsyncSession, code: str) -> Row | None:
+    """One statement for the redirect hot path.
+
+    short_codes LEFT JOIN links LEFT JOIN auth_user_status (the published view
+    from the auth module; the users table is never read here, spec 5.3 rule 2).
+    Both outer joins keep a bare/retired code visible so the caller can answer
+    410 rather than 404.
+    """
+    return (
+        await session.execute(
+            text(
+                "SELECT sc.retired_at, l.id AS link_id, l.destination_url, "
+                "l.destination_version, l.deleted_at, l.disabled_at, aus.is_active "
+                "FROM short_codes sc "
+                "LEFT JOIN links l ON l.code = sc.code "
+                "LEFT JOIN auth_user_status aus ON aus.user_id = l.owner_id "
+                "WHERE sc.code = :code"
+            ),
+            {"code": code},
+        )
+    ).one_or_none()
