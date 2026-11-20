@@ -23,20 +23,32 @@ async def register(session: AsyncSession, data: RegisterIn, ip: str | None) -> N
     """Register ``data`` without ever revealing whether the email already exists (A2).
 
     New email -> account created. Existing email (any status) -> nothing changes and
-    the submitted password is discarded. Both paths hash the password, record one
-    attempt and return None, so status, body and timing are the same.
+    the submitted password is discarded. Both paths hash the password and return
+    None, so status, body and timing are the same.
+
+    Rate limiting (before any hashing): the attempt row is written and COMMITTED
+    first, then the window is counted including that row. Every request therefore
+    sees all attempts committed before it, so a concurrent burst cannot slip past
+    the limit, and a request that fails later (e.g. a DB error after hashing) is
+    still counted. The decision depends only on the IP fingerprint, never the email.
 
     Raises:
         RateLimited: more than REGISTER_LIMIT attempts from this IP in the window.
-            Checked before hashing so the limit also caps Argon2 work.
     """
     repo = AuthRepository(session)
     ip_hmac = ip_fingerprint(ip or _UNKNOWN_IP)
 
+    attempt_id = await repo.record_attempt(
+        kind="register", email_lower=data.email, ip_hmac=ip_hmac, succeeded=False
+    )
+    await session.commit()
+
     count, oldest, now = await repo.ip_attempts_since(
         kind="register", ip_hmac=ip_hmac, window=REGISTER_WINDOW
     )
-    if count >= REGISTER_LIMIT:
+    # End the read transaction so no connection idles in a transaction during Argon2.
+    await session.commit()
+    if count > REGISTER_LIMIT:
         retry = REGISTER_WINDOW.total_seconds()
         if oldest is not None:
             retry = ((oldest + REGISTER_WINDOW) - now).total_seconds()
@@ -52,7 +64,6 @@ async def register(session: AsyncSession, data: RegisterIn, ip: str | None) -> N
         name=data.name, email=data.email, password_hash=password_hash
     )
     # `succeeded` is internal bookkeeping only; it never shapes the response.
-    await repo.record_attempt(
-        kind="register", email_lower=data.email, ip_hmac=ip_hmac, succeeded=created
-    )
+    if created:
+        await repo.mark_attempt_succeeded(attempt_id)
     await session.commit()

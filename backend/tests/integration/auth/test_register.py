@@ -152,6 +152,71 @@ async def test_register_rejects_bad_email_and_empty_name(client, db_session, bod
     assert await _count(db_session, "SELECT count(*) FROM users") == 0
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"name": "Ada\u0000", "email": "a@x.io", "password": "first-pass-1"},
+        {"name": "Ada", "email": "a\u0000@x.io", "password": "first-pass-1"},
+        {"name": "Ada\u001b[31m", "email": "a@x.io", "password": "first-pass-1"},
+        {"name": "Ada", "email": "a@x.io\u007f", "password": "first-pass-1"},
+        {"name": "A\u0085da", "email": "a@x.io", "password": "first-pass-1"},
+    ],
+)
+async def test_register_rejects_control_characters_with_422(client, db_session, body):
+    r = await client.post(URL, json=body)
+    assert r.status_code == 422
+    assert r.json()["code"] == "validation_failed"
+    assert await _count(db_session, "SELECT count(*) FROM users") == 0
+
+
+async def test_register_attempt_is_counted_even_when_request_fails_after_hashing(
+    client, db_session, monkeypatch
+):
+    """A failure after the rate-limit step must not roll back the attempt row."""
+
+    async def boom(raw: str) -> str:
+        raise RuntimeError("simulated failure after the limit check")
+
+    monkeypatch.setattr(passwords, "hash_password", boom)
+    for i in range(10):
+        r = await register(client, f"f{i}@x.io", "first-pass-1")
+        assert r.status_code == 500
+    monkeypatch.undo()
+    r = await register(client, "after@x.io", "first-pass-1")
+    assert r.status_code == 429
+    assert await _count(db_session, "SELECT count(*) FROM auth_attempts") == 11
+
+
+async def test_register_rate_limited_request_does_not_hash(client, monkeypatch):
+    for i in range(10):
+        await register(client, f"q{i}@x.io", "first-pass-1")
+    calls: list[str] = []
+
+    async def spy(raw: str) -> str:
+        calls.append(raw)
+        return "unused"
+
+    monkeypatch.setattr(passwords, "hash_password", spy)
+    assert (await register(client, "q99@x.io", "first-pass-1")).status_code == 429
+    assert calls == []
+
+
+@pytest.mark.committed
+async def test_register_concurrent_burst_from_one_ip_lets_at_most_10_through(
+    committed_client, engine
+):
+    results = await asyncio.gather(
+        *(register(committed_client, f"burst{i}@x.io", "first-pass-1") for i in range(15))
+    )
+    codes = [r.status_code for r in results]
+    assert set(codes) <= {202, 429}
+    assert codes.count(202) <= 10
+    assert codes.count(429) >= 5
+    async with engine.connect() as conn:
+        users = (await conn.execute(text("SELECT count(*) FROM users"))).scalar_one()
+    assert users == codes.count(202)
+
+
 async def test_register_with_foreign_origin_is_rejected(client):
     r = await register(
         client, "o@x.io", "first-pass-1", headers={"Origin": "https://evil.test"}

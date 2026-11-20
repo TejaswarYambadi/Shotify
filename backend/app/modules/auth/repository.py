@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -46,10 +46,18 @@ class AuthRepository:
 
     async def record_attempt(
         self, *, kind: str, email_lower: str, ip_hmac: bytes, succeeded: bool
-    ) -> None:
-        self.session.add(
-            AuthAttempt(
-                kind=kind, email_lower=email_lower, ip_hmac=ip_hmac, succeeded=succeeded
-            )
+    ) -> int:
+        """Insert one attempt row and return its id (not committed here)."""
+        attempt = AuthAttempt(
+            kind=kind, email_lower=email_lower, ip_hmac=ip_hmac, succeeded=succeeded
         )
+        self.session.add(attempt)
         await self.session.flush()
+        return attempt.id
+
+    async def mark_attempt_succeeded(self, attempt_id: int) -> None:
+        await self.session.execute(
+            update(AuthAttempt)
+            .where(AuthAttempt.id == attempt_id)
+            .values(succeeded=True)
+        )
