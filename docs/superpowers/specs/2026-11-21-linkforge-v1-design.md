@@ -487,6 +487,7 @@ Limits are configurable.
 - Must have a valid hostname. Internationalized hostnames are converted to their ASCII form (punycode) for the check.
 - At most 2,048 characters, with no whitespace or control characters.
 - The host must not be LinkForge's own public host, to prevent redirect loops.
+- **No embedded credentials (owner-approved 2026-11-21).** URLs with a username or password part are rejected with 422 `credentials_not_allowed`, for example `https://paypal.com@evil.example`, which actually opens `evil.example`.
 - Destinations are stored exactly as given after validation, except for the hostname normalization.
 
 **[CALL] Private and internal addresses** (`localhost`, `10.x`, `192.168.x`) are **allowed** in v1. LinkForge never fetches the destination, so there is no server-side request forgery (SSRF) risk yet. Phase 4 link-health monitoring *will* fetch destinations, and must add SSRF protection then.
