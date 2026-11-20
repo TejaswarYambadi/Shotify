@@ -1,0 +1,93 @@
+"""Destination URL and alias validation (spec 9.2, 9.3). Pure functions, no DB."""
+
+import re
+import unicodedata
+from urllib.parse import urlsplit, urlunsplit
+
+from app.core.errors import ValidationFailed
+
+MAX_URL_LENGTH = 2048
+ALIAS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$")
+RESERVED_ALIASES = frozenset(
+    {"api", "app", "admin", "health", "docs", "static", "assets", "favicon.ico", "robots.txt"}
+)
+
+
+def _fail(field: str, code: str, message: str) -> ValidationFailed:
+    return ValidationFailed(code, message, errors=[{"field": field, "message": message}])
+
+
+def _bad_url(code: str, message: str) -> ValidationFailed:
+    return _fail("destination_url", code, message)
+
+
+def _to_ascii_host(host: str) -> str:
+    """Lowercase host, IDNA (punycode) for names; IPv6 literals pass through."""
+    host = host.lower()
+    if ":" in host:  # IPv6 literal
+        return host
+    try:
+        ascii_host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        raise _bad_url("missing_host", "The URL host is not a valid hostname.") from None
+    if len(ascii_host) > 253:
+        raise _bad_url("missing_host", "The URL host is not a valid hostname.")
+    return ascii_host
+
+
+def _port_text(netloc: str) -> str:
+    """Exact ':port' suffix of a userinfo-free netloc (empty if none)."""
+    if netloc.startswith("["):
+        return netloc[netloc.index("]") + 1 :]
+    _, sep, port = netloc.partition(":")
+    return sep + port
+
+
+def validate_destination(url: str, public_host: str) -> str:
+    """Return the normalized URL or raise ValidationFailed (field destination_url).
+
+    Normalization: lowercase scheme and host, host as IDNA ASCII. Path, query,
+    fragment and port are kept exactly as given.
+    """
+    if any(c.isspace() or unicodedata.category(c) == "Cc" for c in url):
+        raise _bad_url("invalid_characters", "The URL must not contain spaces or control characters.")
+    if len(url) > MAX_URL_LENGTH:
+        raise _bad_url("too_long", f"The URL must be at most {MAX_URL_LENGTH} characters.")
+
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+        _ = parts.port  # raises ValueError on a malformed port
+    except ValueError:
+        raise _bad_url("missing_host", "The URL is malformed.") from None
+
+    scheme = parts.scheme.lower()
+    if scheme not in ("http", "https"):
+        raise _bad_url("scheme_not_allowed", "Only http and https URLs are allowed.")
+    if not host:
+        raise _bad_url("missing_host", "The URL must include a host.")
+    if "@" in parts.netloc:
+        raise _bad_url("credentials_not_allowed", "URLs with a username or password are not allowed.")
+
+    ascii_host = _to_ascii_host(host)
+    if ascii_host == public_host.strip().lower():
+        raise _bad_url("self_referential", "The URL must not point to LinkForge itself.")
+
+    host_text = f"[{ascii_host}]" if ":" in ascii_host else ascii_host
+    return urlunsplit(
+        (scheme, host_text + _port_text(parts.netloc), parts.path, parts.query, parts.fragment)
+    )
+
+
+def normalize_alias(alias: str) -> str:
+    """Strip + lowercase, then reject reserved words and bad formats (field alias)."""
+    value = alias.strip().lower()
+    if value in RESERVED_ALIASES:
+        raise _fail("alias", "reserved", "This alias is reserved.")
+    if not ALIAS_RE.fullmatch(value):
+        raise _fail(
+            "alias",
+            "invalid_format",
+            "Aliases are 3-50 characters: a-z, 0-9 and hyphen, not starting or ending with a hyphen.",
+        )
+    return value
