@@ -1,5 +1,10 @@
+import hashlib
+import hmac
 from types import SimpleNamespace
 
+import pytest
+
+from app.core.config import get_settings
 from app.core.security import client_ip, ip_fingerprint, new_session_token, sha256_bytes
 
 
@@ -34,3 +39,21 @@ def test_client_ip_prefers_x_real_ip():
 def test_client_ip_falls_back_to_peer_then_none():
     assert client_ip(_req({}, "10.0.0.1")) == "10.0.0.1"
     assert client_ip(_req({}, None)) is None
+
+
+def test_ip_fingerprint_is_hmac_sha256_keyed_with_secret_key():
+    ip = "1.2.3.4"
+    expected = hmac.new(
+        get_settings().SECRET_KEY.encode(), ip.encode(), hashlib.sha256
+    ).digest()
+    assert ip_fingerprint(ip) == expected
+    assert ip_fingerprint(ip) != sha256_bytes(ip)  # keyed, not a plain hash
+
+
+@pytest.mark.parametrize("blank", ["", "   ", "\t"])
+def test_client_ip_blank_x_real_ip_falls_back_to_peer(blank):
+    assert client_ip(_req({"x-real-ip": blank}, "10.0.0.1")) == "10.0.0.1"
+
+
+def test_client_ip_strips_x_real_ip():
+    assert client_ip(_req({"x-real-ip": "  203.0.113.9 "}, "10.0.0.1")) == "203.0.113.9"

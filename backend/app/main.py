@@ -9,6 +9,7 @@ from app.core.middleware import (
     OriginCheckMiddleware,
     RequestIdMiddleware,
 )
+from app.modules.auth import router as auth_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,4 +28,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
     app.include_router(health.router)
+    app.include_router(auth_router.router)
     return app

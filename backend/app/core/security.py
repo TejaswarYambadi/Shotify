@@ -24,8 +24,12 @@ def ip_fingerprint(ip: str) -> bytes:
 
 
 def client_ip(request: Any) -> str | None:
-    """X-Real-IP (set by the reverse proxy), else the socket peer."""
-    real = request.headers.get("x-real-ip")
+    """X-Real-IP (set by the reverse proxy), else the socket peer.
+
+    A blank/whitespace X-Real-IP is ignored so it cannot collapse every client
+    into one shared rate-limit bucket.
+    """
+    real = (request.headers.get("x-real-ip") or "").strip()
     if real:
-        return real.strip()
+        return real
     return request.client.host if request.client else None
