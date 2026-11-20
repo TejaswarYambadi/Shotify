@@ -87,7 +87,6 @@ async def test_register_existing_email_returns_identical_response_and_keeps_old_
     assert not await passwords.verify_password("second-pass-2", rows[0][1])
 
 
-@pytest.mark.xfail(strict=True, reason="login endpoint arrives in Task 4")
 async def test_register_existing_email_old_password_still_logs_in(client):
     await register(client, "a@x.io", "first-pass-1")
     await register(client, "A@X.io ", "second-pass-2")
@@ -300,3 +299,14 @@ async def test_concurrent_registration_same_new_email_both_202_one_row(
             )
         ).scalar_one()
     assert n == 1
+
+
+async def test_register_limit_is_configurable(client, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "REGISTER_PER_IP_LIMIT", 2)
+    codes = [
+        (await register(client, f"cfg{i}@x.io", "first-pass-1")).status_code
+        for i in range(3)
+    ]
+    assert codes == [202, 202, 429]

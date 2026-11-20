@@ -1,6 +1,8 @@
 """Pydantic request/response models for auth."""
 
 import re
+from datetime import datetime
+from uuid import UUID
 from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -49,3 +51,23 @@ class RegisterIn(BaseModel):
 
 class MessageOut(BaseModel):
     message: str
+
+
+class LoginIn(BaseModel):
+    email: str
+    # No 8-char minimum: a short password is simply a wrong one (generic 401).
+    # 128 max caps Argon2 input, as at registration.
+    password: Annotated[str, Field(min_length=1, max_length=128)]
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return normalize_email(v)
+
+
+class MeOut(BaseModel):
+    id: UUID
+    name: str
+    email: str
+    status: str
+    deletion_scheduled_for: datetime | None
