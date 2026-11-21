@@ -45,7 +45,7 @@ characters; a longer or blank reason is rejected (exit 2), never truncated.
 |---|---|
 | 0 | Success, or an idempotent no-op (already in the requested state; **no audit row**) |
 | 1 | Target (link code or user email) not found |
-| 2 | Unauthorized operator, invalid state, or bad `--reason` |
+| 2 | Unauthorized operator, invalid state, or bad `--reason`. Typer/Click **usage errors** (unknown option, missing required option) also exit 2, so exit 2 alone does not prove an authorization problem: read the message |
 | 3 | Unexpected internal error (nothing changed). The terminal line names only the exception type; the full traceback is written as a JSON log line to **stderr** (SQL parameters are hidden, exception messages are not) |
 
 Errors and JSON log lines go to stderr; stdout carries only results. Emails and codes are
@@ -153,7 +153,11 @@ Output: one line on stdout (`maintenance done: links_purged=... failures=0`) and
 JSON `maintenance_run` log line on stderr with the same counts (never IDs, emails,
 codes or URLs). Exit 0 on success or skip; **exit 3** on an unexpected error or when
 some items failed (`failures>0`; the other items still ran, each failure is logged as
-`maintenance_item_failed` with its step and error type; the next run retries).
+`maintenance_item_failed` with its step, exception type and, for database errors, the
+5-character SQLSTATE only: no message text and no traceback, because Postgres `DETAIL`
+text can contain row IDs; the next run retries). The compose `maintenance` service runs
+`while true; do linkforge maintenance run || true; sleep 3600; done`, so a non-zero exit
+never stops the hourly loop.
 Maintenance runs are not audited (spec 11).
 
 Rollback: purges are permanent by design (retention/privacy); there is no undo other

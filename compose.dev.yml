@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: linkforge   # dev-only credential
       POSTGRES_DB: linkforge
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
       - ./infra/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
@@ -21,12 +21,12 @@ services:
       context: ./backend
       target: dev
     env_file:
-      - .env.example
+      - .env   # git-ignored: `cp .env.example .env`, then set a real SECRET_KEY
     environment:
-      # Dev-only key (>=32 chars) overriding the rejected placeholder.
-      SECRET_KEY: ${SECRET_KEY:-dev-only-secret-key-not-for-production-0123456789}
+      # Compose refuses to start without a key in .env (no hard-coded fallback).
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app/backend
     depends_on:
