@@ -1,0 +1,60 @@
+[2026-11-21 01:57:43,032] ed5cce8bf958/INFO/locust.main: Starting Locust 2.32.5
+[2026-11-21 01:57:43,103] ed5cce8bf958/INFO/locust.runners: ed5cce8bf958_2a00bb8b68e6470cbc439b4b8d1c88d0 (index 0) reported as ready. 1 workers connected.
+[2026-11-21 01:57:43,103] ed5cce8bf958/INFO/locust.runners: ed5cce8bf958_f934597f9cc34bb890d13599326fbc5a (index 1) reported as ready. 2 workers connected.
+[2026-11-21 01:57:43,104] ed5cce8bf958/INFO/locust.runners: ed5cce8bf958_4d0bc3c09872478ea2900d9023af00a2 (index 2) reported as ready. 3 workers connected.
+[2026-11-21 01:57:43,104] ed5cce8bf958/INFO/locust.runners: ed5cce8bf958_199592834f9447c7aa9e4cc1737d8799 (index 3) reported as ready. 4 workers connected.
+[2026-11-21 01:57:44,093] ed5cce8bf958/INFO/locust.main: Run time limit set to 60 seconds
+[2026-11-21 01:57:44,093] ed5cce8bf958/INFO/locust.runners: Sending spawn jobs of 200 users at 40.00 spawn rate to 4 ready workers
+[2026-11-21 01:57:49,286] ed5cce8bf958/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:57:49,289] ed5cce8bf958/INFO/locust.runners: All users spawned: {"DashboardUser": 10, "RedirectUser": 190} (200 total users)
+[2026-11-21 01:57:49,313] ed5cce8bf958/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:57:49,319] ed5cce8bf958/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:57:49,325] ed5cce8bf958/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:57:49,336] ed5cce8bf958/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:58:46,148] ed5cce8bf958/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-21 01:58:46,153] ed5cce8bf958/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-11-21 01:58:46,154] ed5cce8bf958/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-11-21 01:58:46,154] ed5cce8bf958/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-11-21 01:58:46,154] ed5cce8bf958/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-11-21 01:58:46,346] ed5cce8bf958/INFO/locust.main: Shutting down (exit code 0)
+[2026-11-21 01:58:46,349] ed5cce8bf958/INFO/locust.runners: Worker 'ed5cce8bf958_2a00bb8b68e6470cbc439b4b8d1c88d0' (index 0) quit. 0 workers ready.
+[2026-11-21 01:58:46,415] ed5cce8bf958/INFO/locust.main: Shutting down (exit code 0)
+[2026-11-21 01:58:46,415] ed5cce8bf958/INFO/locust.runners: Worker 'ed5cce8bf958_199592834f9447c7aa9e4cc1737d8799' (index 3) quit. 0 workers ready.
+[2026-11-21 01:58:46,489] ed5cce8bf958/INFO/locust.main: Shutting down (exit code 0)
+[2026-11-21 01:58:46,492] ed5cce8bf958/INFO/locust.runners: Worker 'ed5cce8bf958_f934597f9cc34bb890d13599326fbc5a' (index 1) quit. 0 workers ready.
+[2026-11-21 01:58:46,499] ed5cce8bf958/INFO/locust.main: Shutting down (exit code 0)
+[2026-11-21 01:58:46,503] ed5cce8bf958/INFO/locust.runners: Worker 'ed5cce8bf958_4d0bc3c09872478ea2900d9023af00a2' (index 2) quit. 0 workers ready.
+[2026-11-21 01:58:46,505] ed5cce8bf958/INFO/locust.runners: The last worker quit, stopping test.
+[2026-11-21 01:58:47,156] ed5cce8bf958/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/v1/links                                                                135     0(0.00%) |    625      65   13439    380 |    2.36        0.00
+GET      GET /api/v1/links/{id}/analytics?range=12m                                        41     0(0.00%) |    467     155    1416    390 |    0.72        0.00
+GET      GET /api/v1/links/{id}/analytics?range=30d                                        38     0(0.00%) |    597     148    2843    450 |    0.67        0.00
+GET      GET /{code}                                                                    11529     8(0.07%) |    694      65   30944    330 |  201.78        0.14
+POST     POST /api/v1/auth/login                                                            3     0(0.00%) |   3031    1807    5317   2000 |    0.05        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     11746     8(0.07%) |    693      65   30944    330 |  205.58        0.14
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /api/v1/links                                                                     380    460    520    570    860   1400   4400   8000  13000  13000  13000    135
+GET      GET /api/v1/links/{id}/analytics?range=12m                                            390    520    570    600    740    980   1400   1400   1400   1400   1400     41
+GET      GET /api/v1/links/{id}/analytics?range=30d                                            460    540    690    910   1200   2300   2800   2800   2800   2800   2800     38
+GET      GET /{code}                                                                           330    440    520    580    860   1200   5700  11000  27000  30000  31000  11529
+POST     POST /api/v1/auth/login                                                              2000   2000   5300   5300   5300   5300   5300   5300   5300   5300   5300      3
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            330    440    520    590    860   1200   5700  10000  27000  30000  31000  11746
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+8                  GET GET /{code}: 'expected 302, got 500'                                                            
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

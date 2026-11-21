@@ -1,0 +1,7 @@
+NAME                      CPU %     MEM USAGE / LIMIT     MEM %
+locust-u10                11.80%    38.08MiB / 7.603GiB   0.49%
+linkforge-nginx-1         4.76%     11.21MiB / 7.603GiB   0.14%
+linkforge-maintenance-1   0.00%     2.043MiB / 7.603GiB   0.03%
+linkforge-api-1           50.60%    159MiB / 7.603GiB     2.04%
+linkforge-postgres-1      13.78%    64.31MiB / 7.603GiB   0.83%
+teams                     0.00%     22.25MiB / 7.603GiB   0.29%

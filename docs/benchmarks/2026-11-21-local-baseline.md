@@ -6,6 +6,17 @@ Commit measured: `28b3f2b` (includes the `click_daily(day)` index, migration 000
 from the Locust CSVs and `docker stats` snapshots of this session. Each step was run once (u25 twice), so expect
 run-to-run noise; see "Caveats".
 
+**Read this first: a 0 in a failure column does not mean nothing went wrong.** Under overload this version has two
+defects that the Locust error rate does not (fully) show: (1) the database connection pool times out, which returns
+HTTP 500 on the redirect path and silently drops clicks (the redirect still returns 302, so Locust counts it a success);
+(2) a valid user can be rate-limited by their own in-flight login attempts (HTTP 429). Details in "Defects found".
+
+Raw data for every table cell is in [`2026-11-21-local-baseline-data/`](2026-11-21-local-baseline-data/):
+`<step>_stats.csv` (Locust per-endpoint rows), `<step>_failures.csv`, `<step>_docker_stats.txt`, `<step>_locust.log`
+(steps `check`, `u10` ... `u400`, `u200p4`, `u25b`, and the diagnostics `diag25`, `head25`, `syncoff25`).
+The load-test database was deleted at teardown (`docker compose down -v`), so click counts cannot be reconciled
+against request counts after the fact.
+
 ## Environment
 
 | Item | Value |
@@ -29,7 +40,11 @@ the browser and the IDE were not controlled for.
 - Traffic: 95% `RedirectUser` (Zipf s = 1.1, GET `/{code}`, 302 = success, six-entry user-agent pool, random referrer),
   5% `DashboardUser` (login once; `GET /api/v1/links`, analytics `range=12m`, analytics `range=30d`, both for the hottest link,
   weights 3:1:1). Think time: redirect 0.05-0.25 s, dashboard 1-3 s. The load is closed-loop (fixed users), not a fixed arrival rate.
-- Each step: 60 s measured after ramp-up (`--reset-stats`), except the check run (30 s). Spawn rate = users / 5.
+- Each step: Locust was started with `-t 60s` (check run `-t 30s`), spawn rate = users / 5. `-t` includes the ramp-up, and
+  `--reset-stats` discards the ramp-up, so the measured window is shorter than the nominal time. Measured windows, from
+  the "Resetting stats" and "run-time limit reached" timestamps in each `<step>_locust.log` (1 s resolution):
+  check 26 s; u10 60 s; u15 59 s; u20 58 s; u25 57 s; u25b 58 s; u50 57 s; u100 58 s; u200 57 s; u400 58 s; u200p4 57 s.
+  The docker stats snapshot falls inside the window for the same reason.
 - `docker stats --no-stream` snapshot taken about 60% into each run. CPU% is per-core (100% = one core), so the api
   figure sums its two workers (ceiling about 200%). A single snapshot is not an average.
 - Percentiles are exactly what Locust reports (it rounds above 100 ms).
@@ -37,27 +52,42 @@ the browser and the IDE were not controlled for.
 
 ## Results
 
-### Check run (30 s, 50 users, rate 10)
+### Check run (26 s measured window, 50 users, rate 10)
 
-0 failures out of 5,307 requests (0.00%). Redirect: 197.6 RPS, p50 51 ms, p95 230 ms, p99 380 ms.
+0 failures out of 5,307 requests (0.00%), all request types. Redirect: 197.6 RPS, p50 51 ms, p95 230 ms, p99 380 ms.
+(No click-drop or HTTP 500 entries were seen in the api log in that minute; see `click-drop-observations.txt`.)
 
-### Redirects (`GET /{code}`), 60 s steps
+### Redirects (`GET /{code}`), measured windows 57-60 s
 
-| Step (users) | RPS (redirects) | RPS (all) | p50 ms | p95 ms | p99 ms | Failures |
-|---|---|---|---|---|---|---|
-| 10 | 54.4 | 54.9 | 8 | 15 | 26 | 0 |
-| 15 | 84.2 | 84.7 | 8 | 20 | 40 | 0 |
-| 20 | 110.4 | 110.9 | 10 | 42 | 110 | 0 |
-| 25 (run 1) | 135.8 | 136.3 | 11 | 65 | 150 | 0 |
-| 25 (run 2) | 132.6 | n/a | 11 | 100 | 230 | 0 |
-| 50 | 189.3 | 190.8 | 62 | 240 | 380 | 0 |
-| 100 | 215.1 | 217.3 | 160 | 610 | 2,800 | 0 |
-| 200 | 210.8 | 214.3 | 450 | 1,000 | 6,600 | 0 |
-| 400 | 207.5 | 213.2 | 1,200 | 2,100 | 8,700 | 143 of 12,162 (1.18%), see below |
-| 200, Locust `--processes 4` | 201.8 | 205.6 | 330 | 1,200 | 11,000 | 8 of 11,746 (0.07%), all HTTP 500 |
+Failure columns are split: "redirect failures" counts only `GET /{code}` requests (Locust: not 302); "all-request failures"
+counts every request type (redirects, dashboard calls, login). **Neither column counts dropped clicks** (see the next column).
+
+| Step (users) | RPS (redirects) | RPS (all) | p50 ms | p95 ms | p99 ms | Redirect failures | All-request failures | Clicks dropped (api log) |
+|---|---|---|---|---|---|---|---|---|
+| 10 | 54.4 | 54.9 | 8 | 15 | 26 | 0 of 3,288 | 0 of 3,319 | none logged |
+| 15 | 84.2 | 84.7 | 8 | 20 | 40 | 0 of 5,009 | 0 of 5,038 | none logged |
+| 20 | 110.4 | 110.9 | 10 | 42 | 110 | 0 of 6,352 | 0 of 6,381 | none logged |
+| 25 (run 1) | 135.8 | 136.3 | 11 | 65 | 150 | 0 of 7,824 | 0 of 7,850 | none logged |
+| 25 (run 2) | 132.6 | 133.1 | 11 | 100 | 230 | 0 of 7,515 | 0 of 7,542 | none logged |
+| 50 | 189.3 | 190.8 | 62 | 240 | 380 | 0 of 10,797 | 0 of 10,878 | none logged |
+| 100 | 215.1 | 217.3 | 160 | 610 | 2,800 | 0 of 12,248 | 0 of 12,372 | none logged |
+| 200 | 210.8 | 214.3 | 450 | 1,000 | 6,600 | 0 of 12,011 | 0 of 12,213 | **yes: 3 logged in 01:51 (after u100 ended, so during the u200 ramp or window), more in 01:52 that cannot be assigned**; 1 HTTP 500 logged at 01:52:11, after the window ended |
+| 400 | 207.5 | 213.2 | 1,200 | 2,100 | 8,700 | 1 of 11,833 (0.0085%) | 143 of 12,162 (1.18%) | **yes: 18 logged in 01:53 and part of the 15 in 01:52, not separable** |
+| 200, Locust `--processes 4` | 201.8 | 205.6 | 330 | 1,200 | 11,000 | 8 of 11,529 (0.069%), all HTTP 500 on `GET /{code}` | 8 of 11,746 (0.068%) | **yes: 72 logged in 01:58**; 9 HTTP 500s logged |
+
+At 400 users the 142 non-redirect failures are all in dashboard traffic: 80 + 29 + 25 `401`s and 8 login `429`s, out of 186 + 61 + 69 + 13
+= 329 dashboard and login requests (43.2%). The redirect failure rate at that step is the 1 request above.
+
+Click-drop counts come from the api container log read during the session; the logs were not saved. They are
+hand-transcribed in `2026-11-21-local-baseline-data/click-drop-observations.txt`. The 10-100-user steps and the diagnostic runs
+had no `click_record_failed` entries in that log; the 01:51 minute holds 3 entries logged after u100 ended (01:51:04), so they belong to the
+200-user run (ramp or window, 01:51:08-01:52:10). The 01:52 (15) and 01:53 (18) minutes straddle the end of u200 and the u400 run
+(01:52:23-01:53:21) and the gap between them, so they cannot be split by step. Total across the session: 3 + 15 + 18 + 72 = 108 dropped
+clicks logged (a lower bound only for what the pool dropped silently; there is no other count).
 
 Highest step with redirect p95 under 50 ms: **20 users, 110.4 RPS, p95 42 ms**. At 25 users p95 was 65 ms and 100 ms in two runs.
-Throughput stops growing at about 215 RPS from 100 users up; more users only add queueing delay.
+Redirect throughput from 100 to 400 users, 1 Locust process, measured: 215.1, 210.8 and 207.5 RPS (all-request 217.3, 214.3, 213.2);
+the 4-process run measured 201.8 (205.6 all). More users only add queueing delay.
 
 ### Container CPU / memory snapshot (CPU% per core; Mem = MiB)
 
@@ -95,22 +125,31 @@ The 12-month report is not visibly worse than the 30-day report at these data si
 link had 16,262 of the 107,938 raw clicks. Samples are too small to separate the two below 50 users, and under saturation
 all three endpoints are dominated by queueing. A larger click table is needed before the 12-month double scan can be judged.
 
-### Failures at 400 users
+## Defects found (not fixed; this task measured only)
 
-- 8 of 21 logins got `429` (login limiter: it counts an attempt as failed until it succeeds, and slow logins for the single
-  shared test email overlapped). Those Locust users then sent unauthenticated requests: all 134 dashboard failures are `401`s
-  (80 + 29 + 25) plus the 8 login `429`s. This is partly an artifact of one shared test user; it is not an API bug claim.
-- 1 redirect returned `500`. The API log shows `sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached,
-  connection timed out, timeout 30.00`.
-- The api log also shows `click_record_failed` (`TimeoutError`, same pool) 3 + 15 + 18 times in the minutes covering the 200- and
-  400-user steps (01:51-01:53) and 72 times during the 4-process run (01:58). Those redirects still returned 302 (as designed),
-  so Locust counts them as successes: **clicks were silently dropped under saturation and the error rate does not show it.**
+1. **Connection-pool exhaustion under overload returns HTTP 500 on the redirect path and drops clicks silently.** With the
+   default SQLAlchemy pool (5 + 10 per worker, 30 s timeout) the api log showed
+   `sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00`.
+   Two effects: (a) redirects return `500` (400-user step: 1 of 11,833 redirects; 4-process 200-user step: 8 of 11,529, all on
+   `GET /{code}`; the log showed 9 `500`s in that minute); (b) `record_click` swallows the same timeout and logs
+   `click_record_failed`, so the redirect returns `302` and Locust counts it a success. Dropped clicks logged: 3 (01:51), 15 (01:52),
+   18 (01:53), 72 (01:58), total 108 (assignment to steps in the Results section). This is a correctness defect on the redirect
+   path (a user-visible 500) and a data-loss defect (lost analytics), triggered only by sustained overload in this run
+   (200 users and up). The reconciliation of `count(clicks)` against 302 responses is not possible: the database was deleted at
+   teardown, and the log counts above are all that was retained.
+2. **The login limiter can rate-limit a valid user with their own in-flight attempts.** In `auth/service.py` the login path records each attempt as
+   failed (`succeeded=False`) before the password check, then counts failed attempts for that email and IP.
+   When logins are slow, concurrent logins for one email accumulate "failed" rows and hit the 5-per-email limit. In the 400-user step
+   8 of the 13 login requests in the measured window returned `429`, although every one used the correct password. Each of those
+   Locust users then sent unauthenticated requests: 80 + 29 + 25 dashboard `401`s. One shared test email made this likelier than
+   real traffic would, but the mechanism is in the limiter, not the test: a legitimate user (or several users behind one NAT address, which
+   shares the per-IP limit) can lock themselves out by retrying a slow login. Treat as an availability and correctness bug.
 
 ## Diagnostics (single 30 s runs at 25 users; for attribution only)
 
 | Run | Redirect RPS | Redirect p50 / p95 / p99 ms | api CPU | postgres CPU |
 |---|---|---|---|---|
-| Normal GET (click recorded), `diag25` | 139.2 | n/a (not recorded) | 123.69% | 63.15% |
+| Normal GET (click recorded), `diag25` | 139.2 | 9 / 44 / 140 | 123.69% | 63.15% |
 | HEAD (no click recorded) | 151.1 | 7 / 15 / 29 | 65.87% | 20.02% |
 | GET with `synchronous_commit = off` (database setting, api restarted, reverted afterwards) | 141.2 | 9 / 30 / 66 | 100.72% | 29.73% |
 
@@ -122,7 +161,7 @@ the gaps as strong hints rather than exact ratios. The `synchronous_commit` sett
 
 Evidence, in order:
 
-1. **The ceiling is about 215 RPS and it is server-side.** Throughput is flat from 100 to 400 users while api CPU sits at
+1. **The ceiling is 207.5-215.1 redirects/s (1 Locust process, 100-400 users) and it is server-side.** Throughput is flat while api CPU sits at
    207-217% (two uvicorn workers, about one core each) and Locust stays at 79-87% of one core. Re-running the 200-user step
    with 4 Locust processes did not raise throughput (201.8 vs 210.8 redirects/s), so the load generator is not the limit.
    Locust was above 70% of a core from 50 users up, so the single-process numbers at 50+ users are close to generator-limited;
@@ -134,7 +173,7 @@ Evidence, in order:
    With `synchronous_commit` off, Postgres CPU fell to 29.73% and p95 to 30 ms at the same user count, which points at the
    per-click commit (WAL flush on Docker Desktop's virtualized disk) as the main Postgres cost. That is a hypothesis supported
    by one run, and a laptop WSL2 disk is not representative of production storage.
-4. **Connection-pool exhaustion appears once the queue gets long.** At 200+ users the default pool (15 connections per worker)
+4. **Connection-pool exhaustion appears once the queue gets long (defect 1).** At 200+ users the default pool (15 connections per worker)
    timed out: redirect `500`s and dropped clicks.
 5. **Latency already exceeds 50 ms at 25 users** (p95 65 ms and 100 ms), well below the saturation point, because each redirect
    also does click work in the same worker process.
@@ -147,16 +186,24 @@ development notes, not re-measured here). If it turns out to be CPU-bound, the o
 ## Decision / Phase 2 recommendation
 
 - **Redis for code lookups: not justified yet.** The lookup is a single indexed query (0.098 ms in `EXPLAIN`), and removing the click
-  write (HEAD run) cut api CPU by roughly half and Postgres CPU by about two thirds at 25 users. A cache would only remove the lookup
+  write (HEAD run) cut api CPU from 123.69% to 65.87% and Postgres CPU from 63.15% to 20.02% (diag25 vs head25, 30 s runs at 25 users). A cache would only remove the lookup
   part of that cost, and the measured limit is api CPU plus the per-click write.
 - **The Phase 3 trigger is met locally: "measured click-insert cost on the redirect path".** Next experiment, before adding RabbitMQ and
   Celery: batch click writes (in-process buffer with a bulk INSERT, or a lightweight queue) and rerun this exact benchmark. The
   decision criterion should be the 50-user and 100-user steps: redirect p95 and Postgres CPU compared with the numbers above.
-- **Cheap tuning to try first, each as its own rerun** (not implemented): more uvicorn workers (api is the CPU-bound tier and the
-  host has idle cores), a larger SQLAlchemy pool or shorter pool timeout so overload fails fast instead of queueing for 30 s, and a
-  look at whether the login limiter should count in-flight attempts as failures.
+- **Fix before any further load testing or launch (defects, not tuning):**
+  1. Pool exhaustion must not produce a user-visible `500` on `GET /{code}` nor silently lose clicks. Decide the behaviour
+     (separate pool or bounded in-process queue for click writes, shorter pool timeout so overload fails fast, and a counter or
+     log metric for dropped clicks) and rerun the 200- and 400-user steps; the acceptance check is zero `500`s and zero
+     `click_record_failed` entries, verified from the api log and from `count(clicks)` against 302 responses, which this baseline
+     could not do (database deleted at teardown; keep the database until reconciled next time).
+  2. The login limiter must not count a user's own in-flight attempt, or a successful login, against their failed-login budget
+     (for example record the failure only after the password check fails). Add a test with concurrent valid logins for one email,
+     then rerun the 400-user step; acceptance is no `429` on correct credentials.
+- **Cheap tuning to try next, each as its own rerun** (not implemented): more uvicorn workers (api is the CPU-bound tier and the
+  host has idle cores), a larger SQLAlchemy pool or shorter pool timeout so overload fails fast instead of queueing for 30 s.
 - **Rate-limit Redis (spec Phase 2) is unrelated to this evidence** and stays deferred until there is a reason.
-- The 1,000 RPS / p95 < 50 ms target is not met on this laptop (about 215 RPS ceiling with 2 workers), and this file does not say
+- The 1,000 RPS / p95 < 50 ms target is not met on this laptop (207.5-215.1 redirects/s from 100 to 400 users with 2 workers), and this file does not say
   whether a production environment would meet it. That validation belongs to Phase 6.
 
 ## Caveats

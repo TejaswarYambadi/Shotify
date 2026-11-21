@@ -1,0 +1,29 @@
+[2026-11-21 01:43:56,983] d88ac71a27a4/INFO/locust.main: Starting Locust 2.32.5
+[2026-11-21 01:43:57,005] d88ac71a27a4/INFO/locust.main: Run time limit set to 60 seconds
+[2026-11-21 01:43:57,017] d88ac71a27a4/INFO/locust.runners: Ramping to 10 users at a rate of 5.00 per second
+[2026-11-21 01:43:58,025] d88ac71a27a4/INFO/locust.runners: All users spawned: {"DashboardUser": 1, "RedirectUser": 9} (10 total users)
+[2026-11-21 01:43:58,025] d88ac71a27a4/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:44:58,719] d88ac71a27a4/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-21 01:44:58,747] d88ac71a27a4/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/v1/links                                                                 17     0(0.00%) |     12       7      30     11 |    0.28        0.00
+GET      GET /api/v1/links/{id}/analytics?range=12m                                         7     0(0.00%) |     20      13      29     21 |    0.12        0.00
+GET      GET /api/v1/links/{id}/analytics?range=30d                                         7     0(0.00%) |     25       7      51     22 |    0.12        0.00
+GET      GET /{code}                                                                     3303     0(0.00%) |      8       2      47      8 |   54.40        0.00
+POST     POST /api/v1/auth/login                                                            1     0(0.00%) |    120     120     120    120 |    0.02        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      3335     0(0.00%) |      8       2     120      8 |   54.92        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /api/v1/links                                                                      11     13     15     15     21     30     30     30     30     30     30     17
+GET      GET /api/v1/links/{id}/analytics?range=12m                                             21     23     23     23     29     29     29     29     29     29     29      7
+GET      GET /api/v1/links/{id}/analytics?range=30d                                             22     29     35     35     51     51     51     51     51     51     51      7
+GET      GET /{code}                                                                             8      9     10     10     12     15     20     26     42     48     48   3303
+POST     POST /api/v1/auth/login                                                               120    120    120    120    120    120    120    120    120    120    120      1
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              8      9     10     10     12     15     22     27     44    120    120   3335
+

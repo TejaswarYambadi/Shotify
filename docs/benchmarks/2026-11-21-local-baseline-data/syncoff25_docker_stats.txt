@@ -1,0 +1,7 @@
+NAME                      CPU %     MEM USAGE / LIMIT     MEM %
+locust-syncoff25          32.49%    38.52MiB / 7.603GiB   0.49%
+linkforge-nginx-1         11.38%    12.2MiB / 7.603GiB    0.16%
+linkforge-maintenance-1   0.00%     2.043MiB / 7.603GiB   0.03%
+linkforge-api-1           100.72%   153.9MiB / 7.603GiB   1.98%
+linkforge-postgres-1      29.73%    69.82MiB / 7.603GiB   0.90%
+teams                     0.00%     22.25MiB / 7.603GiB   0.29%

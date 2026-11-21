@@ -31,7 +31,8 @@ docker compose down
 
 `run_step.sh` writes to `loadtest/results/` (git-ignored): Locust CSVs, a `docker stats --no-stream`
 snapshot taken about 60% into the run (steady state), and the Locust log. `--reset-stats` drops the
-ramp-up from the CSVs. Only copy the numbers you need into the dated benchmark file.
+ramp-up from the CSVs, so the measured window is shorter than `-t` (read it from the log). Copy the CSVs, docker stats and logs
+you cite into a `<dated-file>-data/` folder next to the benchmark file, and keep the database until click counts are reconciled.
 
 Useful variants (env vars read by `run_step.sh`):
 

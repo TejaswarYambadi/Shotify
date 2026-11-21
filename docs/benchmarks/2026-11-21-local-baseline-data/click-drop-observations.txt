@@ -1,0 +1,24 @@
+Transcribed by hand from terminal output during the 2026-11-21 session. NOT a retained log:
+the api container (and its logs) was removed afterwards with `docker compose down -v`, and no
+log file was saved. Treat as an observation, not as auditable raw data.
+
+Command used: docker compose logs --no-color api --since 90m | grep click_record_failed (and '"unhandled exception"'),
+counted per minute (UTC). The 90-minute window covered every run of the session.
+
+click_record_failed (error_type TimeoutError, QueuePool limit of size 5 overflow 10 reached):
+  01:51  3
+  01:52  15
+  01:53  18
+  01:58  72
+  (no entries in any other minute, i.e. none during the 10, 15, 20, 25, 25b, 50, 100-user steps or the diagnostic runs)
+
+"unhandled exception" (HTTP 500, same QueuePool TimeoutError):
+  01:52  1  (logged 01:52:11)
+  01:53  1  (logged 01:53:13)
+  01:58  9
+
+Step windows from the retained *_locust.log files (reset-stats -> run-time limit reached, UTC, 1 s resolution):
+  u100   01:50:06 - 01:51:04
+  u200   01:51:13 - 01:52:10
+  u400   01:52:23 - 01:53:21
+  u200p4 01:57:49 - 01:58:46

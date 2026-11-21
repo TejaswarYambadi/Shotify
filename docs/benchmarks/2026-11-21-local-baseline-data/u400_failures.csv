@@ -1,0 +1,6 @@
+Method,Name,Error,Occurrences
+GET,GET /api/v1/links/{id}/analytics?range=30d,HTTPError('401 Client Error: Unauthorized for url: GET /api/v1/links/{id}/analytics?range=30d'),25
+POST,POST /api/v1/auth/login,CatchResponseError('login failed: 429'),8
+GET,GET /api/v1/links,HTTPError('401 Client Error: Unauthorized for url: GET /api/v1/links'),80
+GET,GET /{code},"CatchResponseError('expected 302, got 500')",1
+GET,GET /api/v1/links/{id}/analytics?range=12m,HTTPError('401 Client Error: Unauthorized for url: GET /api/v1/links/{id}/analytics?range=12m'),29

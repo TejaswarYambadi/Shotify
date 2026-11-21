@@ -1,0 +1,39 @@
+[2026-11-21 01:52:19,553] fbb08300d7ac/INFO/locust.main: Starting Locust 2.32.5
+[2026-11-21 01:52:19,572] fbb08300d7ac/INFO/locust.main: Run time limit set to 60 seconds
+[2026-11-21 01:52:19,581] fbb08300d7ac/INFO/locust.runners: Ramping to 400 users at a rate of 80.00 per second
+[2026-11-21 01:52:23,724] fbb08300d7ac/INFO/locust.runners: All users spawned: {"DashboardUser": 20, "RedirectUser": 380} (400 total users)
+[2026-11-21 01:52:23,725] fbb08300d7ac/INFO/locust.runners: Resetting stats
+
+[2026-11-21 01:53:21,124] fbb08300d7ac/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-21 01:53:21,511] fbb08300d7ac/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/v1/links                                                                187   81(43.32%) |   1485     880   15762   1200 |    3.24        1.40
+GET      GET /api/v1/links/{id}/analytics?range=12m                                        61   29(47.54%) |   1301     873    2206   1200 |    1.06        0.50
+GET      GET /api/v1/links/{id}/analytics?range=30d                                        69   25(36.23%) |   1400     923    2490   1300 |    1.19        0.43
+GET      GET /{code}                                                                    11994     1(0.01%) |   1543     900   31263   1200 |  207.69        0.02
+POST     POST /api/v1/auth/login                                                           13    8(61.54%) |   2930    1273    8920   1400 |    0.23        0.14
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     12324   144(1.17%) |   1542     873   31263   1200 |  213.41        2.49
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /api/v1/links                                                                    1200   1400   1600   1700   1900   2000   3800   8900  16000  16000  16000    187
+GET      GET /api/v1/links/{id}/analytics?range=12m                                           1200   1300   1400   1500   1800   2000   2200   2200   2200   2200   2200     61
+GET      GET /api/v1/links/{id}/analytics?range=30d                                           1300   1400   1500   1700   1900   2100   2100   2500   2500   2500   2500     69
+GET      GET /{code}                                                                          1200   1400   1500   1700   1900   2100   5500   8900  19000  26000  31000  11994
+POST     POST /api/v1/auth/login                                                              1400   2600   4500   4900   6200   8900   8900   8900   8900   8900   8900     13
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                           1200   1400   1500   1700   1900   2100   5400   8900  19000  26000  31000  12324
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+8                  POST POST /api/v1/auth/login: login failed: 429                                                     
+81                 GET GET /api/v1/links: HTTPError('401 Client Error: Unauthorized for url: GET /api/v1/links')       
+25                 GET GET /api/v1/links/{id}/analytics?range=30d: HTTPError('401 Client Error: Unauthorized for url: GET /api/v1/links/{id}/analytics?range=30d')
+29                 GET GET /api/v1/links/{id}/analytics?range=12m: HTTPError('401 Client Error: Unauthorized for url: GET /api/v1/links/{id}/analytics?range=12m')
+1                  GET GET /{code}: expected 302, got 500                                                              
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+
