@@ -28,3 +28,26 @@ def test_destination_matches_container_relative_default():
     assert fetch_geoip.URL_TEMPLATE.format(month="2026-11") == (
         "https://download.db-ip.com/free/dbip-country-lite-2026-11.mmdb.gz"
     )
+
+
+def test_download_closes_temp_fd_when_urlopen_fails(tmp_path, monkeypatch):
+    """A failed connection must not leak the mkstemp fd or leave a .part file."""
+    import urllib.error
+
+    opened: list[int] = []
+    real_mkstemp = fetch_geoip.tempfile.mkstemp
+
+    def spy(*a, **kw):
+        fd, name = real_mkstemp(*a, **kw)
+        opened.append(fd)
+        return fd, name
+
+    def boom(*a, **kw):
+        raise urllib.error.URLError("no network")
+
+    monkeypatch.setattr(fetch_geoip.tempfile, "mkstemp", spy)
+    monkeypatch.setattr(fetch_geoip.urllib.request, "urlopen", boom)
+    with pytest.raises(urllib.error.URLError):
+        fetch_geoip.download("2026-11", tmp_path / "x.mmdb")
+    # urlopen runs before any temp file exists, so nothing was opened or left behind
+    assert opened == [] and list(tmp_path.iterdir()) == []

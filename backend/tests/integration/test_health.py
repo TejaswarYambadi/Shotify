@@ -25,7 +25,15 @@ async def test_health_ready_returns_503_when_db_unreachable(client, broken_db):
 
 @pytest.mark.parametrize("env,status", [("dev", 200), ("prod", 404)])
 async def test_openapi_docs_only_exposed_in_dev(env, status):
-    app = create_app(Settings(ENV=env, SECRET_KEY="x" * 40, _env_file=None))
+    app = create_app(
+        Settings(
+            ENV=env,
+            SECRET_KEY="x" * 40,
+            DATABASE_URL="postgresql+asyncpg://app:pw@db.internal:5432/linkforge",
+            COOKIE_SECURE=True,  # prod refuses anything else
+            _env_file=None,
+        )
+    )
     app.dependency_overrides[get_session] = lambda: None  # docs never touch the DB
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"

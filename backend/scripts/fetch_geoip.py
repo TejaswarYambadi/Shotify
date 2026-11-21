@@ -37,18 +37,16 @@ def download(month: str, dest: Path) -> None:
     """Fetch + gunzip to a temp file in dest's directory, then atomically replace dest."""
     url = URL_TEMPLATE.format(month=month)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(dir=dest.parent, suffix=".part")
-    try:
-        with (
-            urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as resp,
-            gzip.GzipFile(fileobj=resp) as gz,
-            os.fdopen(fd, "wb") as out,
-        ):
-            shutil.copyfileobj(gz, out)
-        os.replace(tmp_name, dest)
-    except BaseException:
-        Path(tmp_name).unlink(missing_ok=True)
-        raise
+    # Open the URL first: a failed connection then has no temp file/fd to leak.
+    with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as resp:
+        fd, tmp_name = tempfile.mkstemp(dir=dest.parent, suffix=".part")
+        try:
+            with gzip.GzipFile(fileobj=resp) as gz, os.fdopen(fd, "wb") as out:
+                shutil.copyfileobj(gz, out)
+            os.replace(tmp_name, dest)
+        except BaseException:
+            Path(tmp_name).unlink(missing_ok=True)
+            raise
 
 
 def main() -> int:

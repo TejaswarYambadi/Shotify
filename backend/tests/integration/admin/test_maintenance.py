@@ -244,7 +244,12 @@ async def test_one_failing_link_does_not_stop_the_others(db_session, run, monkey
         await scalar(db_session, "SELECT retired_at FROM short_codes WHERE code = 'bad-link'")
         is None
     )
-    assert any(r.message == "maintenance_item_failed" for r in caplog.records)
+    failures = [r for r in caplog.records if r.message == "maintenance_item_failed"]
+    assert failures
+    # type only: no exception message text, no traceback (it can carry IDs via DETAIL)
+    for r in failures:
+        assert r.error_type == "RuntimeError"
+        assert not r.exc_info and "boom" not in r.getMessage()
 
 
 # -- account purge (6.4) -------------------------------------------------------------

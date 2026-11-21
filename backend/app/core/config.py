@@ -1,8 +1,11 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+DEV_DATABASE_URL = "postgresql+asyncpg://linkforge:linkforge@localhost:5432/linkforge"
 
 
 class Settings(BaseSettings):
@@ -11,7 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     ENV: Literal["dev", "test", "prod"] = "dev"
-    DATABASE_URL: str = "postgresql+asyncpg://linkforge:linkforge@localhost:5432/linkforge"
+    DATABASE_URL: str = DEV_DATABASE_URL
     SECRET_KEY: str  # required, no default: startup fails when missing
     ALLOWED_ORIGIN: str = "http://localhost:8080"
     PUBLIC_HOST: str = "localhost:8080"
@@ -39,6 +42,17 @@ class Settings(BaseSettings):
         if v == "change-me" or len(v) < 32:
             raise ValueError("SECRET_KEY must be >= 32 chars and not the placeholder")
         return v
+
+    @model_validator(mode="after")
+    def _prod_requirements(self) -> "Settings":
+        """Production must not run on dev credentials or an insecure session cookie."""
+        if self.ENV == "prod":
+            # Compare on the credentials part so a dev URL with another host is caught too.
+            if "linkforge:linkforge@" in self.DATABASE_URL:
+                raise ValueError("DATABASE_URL must be set to real credentials when ENV=prod")
+            if not self.COOKIE_SECURE:
+                raise ValueError("COOKIE_SECURE must be true when ENV=prod")
+        return self
 
 
 @lru_cache

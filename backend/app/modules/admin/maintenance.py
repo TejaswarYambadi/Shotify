@@ -121,12 +121,13 @@ async def _isolated(
         await work()
     except Exception as exc:
         report.failures += 1
-        # Engines are built with hide_parameters=True, so SQL errors carry no values.
-        logger.error(
-            "maintenance_item_failed",
-            extra={"step": step, "error_type": type(exc).__name__},
-            exc_info=True,
-        )
+        # Type + SQLSTATE only, no exc_info: driver messages can carry Postgres DETAIL
+        # text with row IDs. The SQLSTATE is a fixed 5-char code and safe to log.
+        extra = {"step": step, "error_type": type(exc).__name__}
+        sqlstate = getattr(getattr(exc, "orig", None), "sqlstate", None)
+        if isinstance(sqlstate, str) and len(sqlstate) == 5:
+            extra["sqlstate"] = sqlstate
+        logger.error("maintenance_item_failed", extra=extra)
 
 
 async def _drain(sessions: Sessions, batch: Callable[[AsyncSession], Awaitable[int]]) -> int:
