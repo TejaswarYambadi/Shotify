@@ -64,8 +64,9 @@ def _run(work: Callable[[AsyncSession], Awaitable[T]]) -> T:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(exc.exit_code) from exc
     except Exception as exc:
-        # Traceback goes to the log (SQL parameters are hidden by make_engine); the
-        # terminal only gets the type so no data leaks into scrollback.
+        # The traceback goes to the JSON log handler that app.cli.main() installs on
+        # STDERR (SQL parameters are hidden by make_engine; exception messages are not
+        # filtered). The human-readable line below names only the exception type.
         logger.exception("admin command failed")
         typer.echo(f"error: internal error ({type(exc).__name__}); nothing was changed.", err=True)
         raise typer.Exit(EXIT_INTERNAL) from exc

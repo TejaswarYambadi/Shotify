@@ -87,6 +87,57 @@ async def test_revoke_operator_when_another_remains(
     assert [x.action for x in await audit_rows()] == ["operator_revoke"]
 
 
+async def test_revoke_refused_when_target_is_last_active_operator(
+    cli, operator, make_user, sql
+):
+    """A suspended operator cannot act, so it does not count towards 'not the last'."""
+    await make_user("susp@x.io", operator=True, status="suspended")
+    r = await cli(
+        "admin", "revoke-operator", "--email", "op@x.io", "--operator", "op@x.io", *R
+    )
+    assert r.exit_code == 2
+    assert "last" in r.stderr.lower()
+    assert (await sql("SELECT is_operator FROM users WHERE email='op@x.io'"))[0][0]
+    assert await _count_audit(sql) == 0
+
+
+async def test_revoke_inactive_operator_allowed_while_one_active_remains(
+    cli, operator, make_user, sql
+):
+    await make_user("susp@x.io", operator=True, status="suspended")
+    r = await cli(
+        "admin", "revoke-operator", "--email", "susp@x.io", "--operator", "op@x.io", *R
+    )
+    assert r.exit_code == 0, r.stderr
+    assert not (await sql("SELECT is_operator FROM users WHERE email='susp@x.io'"))[0][0]
+
+
+async def test_bootstrap_allowed_when_no_ACTIVE_operator_exists(cli, make_user, sql):
+    """Recovery: the only operator is suspended, so nobody could act otherwise."""
+    await make_user("old@x.io", operator=True, status="suspended")
+    await make_user("new@x.io")
+    r = await cli("admin", "make-operator", "--email", "new@x.io")
+    assert r.exit_code == 0, r.stderr
+    assert (await sql("SELECT is_operator FROM users WHERE email='new@x.io'"))[0][0]
+
+
+async def test_suspend_last_active_operator_refused(cli, operator, make_user, sql):
+    r = await cli(
+        "admin", "suspend-user", "--email", "op@x.io", "--operator", "op@x.io", *R
+    )
+    assert r.exit_code == 2
+    assert "last" in r.stderr.lower()
+    assert (await sql("SELECT status FROM users WHERE email='op@x.io'"))[0][0] == "active"
+    assert await _count_audit(sql) == 0
+
+    await make_user("op2@x.io", operator=True)
+    ok = await cli(
+        "admin", "suspend-user", "--email", "op@x.io", "--operator", "op2@x.io", *R
+    )
+    assert ok.exit_code == 0, ok.stderr
+    assert (await sql("SELECT status FROM users WHERE email='op@x.io'"))[0][0] == "suspended"
+
+
 async def test_revoke_non_operator_is_noop(cli, operator, make_user, sql):
     await make_user("plain@x.io")
     r = await cli(
@@ -169,6 +220,24 @@ async def test_enable_link_restores_redirect(
     r = await cli("admin", "enable-link", *base)
     assert r.exit_code == 0, r.stderr
     assert (await committed_client.get(f"/{code}")).status_code == 302
+    assert [x.action for x in await audit_rows()] == ["link_disable", "link_enable"]
+
+
+async def test_enable_link_that_is_also_deleted_says_it_still_410s(
+    cli, committed_client, owned_link, operator, audit_rows
+):
+    code, link_id = await owned_link()
+    base = ("--code", code, "--operator", "op@x.io", *R)
+    assert (await cli("admin", "disable-link", *base)).exit_code == 0
+    assert (await committed_client.delete(f"/api/v1/links/{link_id}")).status_code == 204
+
+    shown = await cli("admin", "show-link", "--code", code)
+    assert "deleted" in shown.stdout and "disabled" in shown.stdout
+
+    r = await cli("admin", "enable-link", *base)
+    assert r.exit_code == 0, r.stderr
+    assert "deleted" in r.stdout.lower() and "410" in r.stdout
+    assert (await committed_client.get(f"/{code}")).status_code == 410
     assert [x.action for x in await audit_rows()] == ["link_disable", "link_enable"]
 
 
@@ -381,6 +450,47 @@ async def test_failure_after_change_rolls_back_change_and_audit(
     disabled = (await sql("SELECT disabled_at FROM links WHERE code=:c", c=code))[0][0]
     assert disabled is None
     assert await _count_audit(sql) == 0
+
+
+async def test_unexpected_internal_error_exits_3_without_details(cli, operator, monkeypatch):
+    from app.modules.admin import service
+
+    async def boom(*a, **k):
+        raise RuntimeError("secret detail user@x.io")
+
+    monkeypatch.setattr(service, "show_link", boom)
+    r = await cli("admin", "show-link", "--code", "abc1234")
+    assert r.exit_code == 3
+    assert "internal error (RuntimeError)" in r.stderr
+    assert "nothing was changed" in r.stderr
+
+
+def test_main_configures_json_logging_on_stderr(monkeypatch, capsys):
+    """The traceback of an internal error goes to the JSON log on stderr, not stdout."""
+    import json
+    import logging
+
+    from app import cli as root_cli
+    from app.core.logging import remove_logging_handler
+
+    handlers: list[logging.Handler] = []
+    real = root_cli.configure_logging
+
+    def spy(**kw):
+        h = real(**kw)
+        handlers.append(h)
+        return h
+
+    monkeypatch.setattr(root_cli, "configure_logging", spy)
+    monkeypatch.setattr(root_cli, "app", lambda: logging.getLogger("x").error("probe"))
+    try:
+        root_cli.main()
+    finally:
+        for h in handlers:
+            remove_logging_handler(h)
+    out = capsys.readouterr()
+    assert out.out == ""
+    assert json.loads(out.err.strip().splitlines()[-1])["message"] == "probe"
 
 
 # -- help / stub --------------------------------------------------------------

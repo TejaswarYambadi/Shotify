@@ -34,7 +34,8 @@ characters; a longer or blank reason is rejected (exit 2), never truncated.
    linkforge admin make-operator --email ada@example.com
    ```
 
-   This works **only while no operator exists** (exit 2 afterwards). It audits
+   This works **only while no ACTIVE operator exists** (exit 2 afterwards): operators
+   who are suspended or pending deletion cannot act, so they do not count. It audits
    `operator_grant` with the new operator as both actor and target.
 3. From then on every command needs `--operator ada@example.com`.
 
@@ -45,9 +46,10 @@ characters; a longer or blank reason is rejected (exit 2), never truncated.
 | 0 | Success, or an idempotent no-op (already in the requested state; **no audit row**) |
 | 1 | Target (link code or user email) not found |
 | 2 | Unauthorized operator, invalid state, or bad `--reason` |
-| 3 | Unexpected internal error (nothing changed; details in the log) |
+| 3 | Unexpected internal error (nothing changed). The terminal line names only the exception type; the full traceback is written as a JSON log line to **stderr** (SQL parameters are hidden, exception messages are not) |
 
-Errors go to stderr. Emails and codes are trimmed and lowercased.
+Errors and JSON log lines go to stderr; stdout carries only results. Emails and codes are
+trimmed and lowercased.
 
 ## Commands
 
@@ -66,8 +68,9 @@ Already an operator: exit 0, no audit. Target not active: exit 2.
 linkforge admin revoke-operator --email bob@example.com --operator ada@example.com --reason "left the team"
 ```
 
-Removes the role. Audits `operator_revoke`. **Refuses to remove the last operator**
-(exit 2). Target not an operator: exit 0, no audit.
+Removes the role. Audits `operator_revoke`. **Refuses to remove the last ACTIVE operator**
+(exit 2); revoking an inactive (suspended) operator is always allowed. Target not an
+operator: exit 0, no audit.
 
 ### reset-password
 
@@ -92,7 +95,10 @@ linkforge admin enable-link  --code abc1234 --operator ada@example.com --reason 
 A disabled link answers `410` on `/{code}`; enabling restores the redirect. Audits
 `link_disable` / `link_enable` (target = link id). Disabling a disabled link or
 enabling a link that is not disabled: exit 0, no audit. Disabling a link its owner
-deleted: exit 2. Re-disabling never changes the original `disabled_at`.
+deleted: exit 2. Re-disabling never changes the original `disabled_at`. Enabling a link
+that is disabled **and** deleted by its owner clears the disable, but the output says
+it still answers `410` (the owner deletion remains); `show-link` shows
+`status: disabled (also deleted by owner)`.
 
 ### suspend-user / restore-user
 
@@ -106,6 +112,8 @@ reverses it (links redirect again; sessions are not recreated, so the user logs 
 again). Audits `user_suspend` / `user_restore` (target = user id). Already in the
 requested state: exit 0, no audit. A user with a **pending account deletion** is
 refused (exit 2), because changing status would silently cancel the deletion.
+**Suspending the last active operator is refused** (exit 2), so the operator role can
+not be locked out through the CLI (see "Recovering from an operator lockout" below).
 
 ### show-link
 
@@ -150,6 +158,36 @@ Maintenance runs are not audited (spec 11).
 
 Rollback: purges are permanent by design (retention/privacy); there is no undo other
 than a database restore from backup. To stop the job, stop the `maintenance` service.
+
+## Recovering from an operator lockout
+
+The CLI refuses to revoke or suspend the last **active** operator, but a lockout can
+still happen outside it (the last operator requests account deletion in the web app,
+or someone edits the database). Recovery, preferred first:
+
+1. **Bootstrap again (audited).** `make-operator` without `--operator` works whenever no
+   *active* operator exists, so grant the role to an active user:
+
+   ```bash
+   linkforge admin make-operator --email ada@example.com
+   ```
+
+   Then, if wanted, restore the old operator with
+   `linkforge admin restore-user --email old-op@example.com --operator ada@example.com --reason "..."`.
+2. **SQL, last resort (NOT audited — record who/why in your ticket).** Only if no user
+   can be made an operator through the CLI. Take the same advisory lock the CLI uses
+   (`0x4C464F50` = `1279676240`) so a concurrent CLI grant/revoke/suspend cannot interleave:
+
+   ```sql
+   BEGIN;
+   SELECT pg_advisory_xact_lock(1279676240);
+   UPDATE users SET status = 'active', is_operator = true, updated_at = now()
+    WHERE email = 'ada@example.com' AND status = 'suspended';   -- expect: UPDATE 1
+   COMMIT;
+   ```
+
+   Never set `status = 'active'` on a `pending_deletion` user this way (it would need
+   `deletion_requested_at` cleared too, and silently cancels their deletion).
 
 ## Rollback notes
 

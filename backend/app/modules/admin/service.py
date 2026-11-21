@@ -93,8 +93,10 @@ async def make_operator(
     await repository.lock_operator_changes(session)
     actor: auth.CurrentUser | None = None
     if operator_email is None:
-        if await auth.count_operators(session) > 0:
-            raise Refused("An operator already exists; pass --operator <email>.")
+        # Bootstrap is gated on ACTIVE operators: if every operator is suspended (or
+        # pending deletion) nobody could act, so bootstrap doubles as the recovery path.
+        if await auth.count_active_operators(session) > 0:
+            raise Refused("An active operator already exists; pass --operator <email>.")
     else:
         actor = await _require_operator(session, operator_email)
     target = await _find_user(session, email)
@@ -124,8 +126,9 @@ async def revoke_operator(
     target = await _find_user(session, email)
     if not target.is_operator:
         return Outcome("User is not an operator; nothing changed.", changed=False)
-    if await auth.count_operators(session) <= 1:
-        raise Refused("Refusing to revoke the last remaining operator.")
+    # Only ACTIVE operators can act; revoking an inactive one never reduces that count.
+    if target.status == "active" and await auth.count_active_operators(session) <= 1:
+        raise Refused("Refusing to revoke the last remaining active operator.")
     await auth.set_operator(session, target.id, False)
     await repository.insert_audit(
         session,
@@ -183,7 +186,13 @@ async def _set_link_disabled(
         reason=reason,
     )
     await session.commit()
-    return Outcome("Link disabled." if disable else "Link enabled.")
+    if disable:
+        return Outcome("Link disabled.")
+    if link.is_deleted:
+        return Outcome(
+            "Link enabled, but it is also deleted by its owner, so it still answers 410."
+        )
+    return Outcome("Link enabled.")
 
 
 async def disable_link(
@@ -202,8 +211,18 @@ async def _set_user_suspended(
     session: AsyncSession, email: str, operator_email: str, reason: str | None, suspend: bool
 ) -> Outcome:
     reason = normalize_reason(reason, required=True)
+    if suspend:
+        # Same lock as grant/revoke: concurrent suspends cannot both pass the guard below.
+        await repository.lock_operator_changes(session)
     actor = await _require_operator(session, operator_email)
     target = await _find_user(session, email)
+    if (
+        suspend
+        and target.status == "active"
+        and target.is_operator
+        and await auth.count_active_operators(session) <= 1
+    ):
+        raise Refused("Refusing to suspend the last remaining active operator.")
     if target.status == "pending_deletion":
         # auth.set_status would silently cancel the user's pending deletion.
         raise Refused("User has a pending account deletion; refusing to change status.")
@@ -243,7 +262,8 @@ async def show_link(session: AsyncSession, code: str) -> str:
         f"code: {link.code}",
         f"link_id: {link.id}",
         f"owner_id: {link.owner_id}",
-        f"status: {link.status}",
+        f"status: {link.status}"
+        + (" (also deleted by owner)" if link.is_disabled and link.is_deleted else ""),
         f"destination: {link.destination_url}",
         f"version: {link.destination_version}",
         "history (newest first):",

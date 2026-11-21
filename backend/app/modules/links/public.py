@@ -58,9 +58,11 @@ class LinkAdminView:
     id: uuid.UUID
     code: str
     owner_id: uuid.UUID
-    status: Literal["active", "deleted", "disabled"]
+    status: Literal["active", "deleted", "disabled"]  # disabled wins when both are set
     destination_url: str
     destination_version: int
+    is_disabled: bool = False
+    is_deleted: bool = False  # both flags, so "disabled" never hides an owner delete
 
 
 async def history(
@@ -95,6 +97,8 @@ async def get_link_by_code(session: AsyncSession, code: str) -> LinkAdminView | 
         status,
         link.destination_url,
         link.destination_version,
+        is_disabled=link.disabled_at is not None,
+        is_deleted=link.deleted_at is not None,
     )
 
 
