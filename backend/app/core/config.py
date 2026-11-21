@@ -50,6 +50,18 @@ class Settings(BaseSettings):
             raise ValueError("SECRET_KEY must be >= 32 chars and not the placeholder")
         return v
 
+    @field_validator("PUBLIC_HOST")
+    @classmethod
+    def _public_host_bare(cls, v: str) -> str:
+        """Host[:port] only. A scheme or path would silently defeat the
+        redirect-loop check, which compares hostnames (links.validation)."""
+        if not v or any(c.isspace() or c in "/?#@\\" for c in v):
+            raise ValueError(
+                "PUBLIC_HOST must be a bare host[:port] such as 'lnk.example.com' or "
+                f"'localhost:8080', without a scheme, path, query or userinfo; got {v!r}"
+            )
+        return v
+
     @model_validator(mode="after")
     def _prod_requirements(self) -> "Settings":
         """Production must not run on dev credentials or an insecure session cookie."""

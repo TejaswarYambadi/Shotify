@@ -622,3 +622,29 @@ async def test_cli_maintenance_run_exit_3_on_error_or_failures(cli, monkeypatch)
     r = await cli("maintenance", "run")
     assert r.exit_code == 3
     assert "failures=2" in r.stdout
+
+
+async def test_item_failure_log_carries_sqlstate_but_no_message(run, monkeypatch, caplog):
+    """A DBAPIError-like failure logs its SQLSTATE code only, never the driver text."""
+
+    class _Orig(Exception):
+        sqlstate = "23503"
+
+    class _DBAPIErrorLike(Exception):
+        def __init__(self):
+            super().__init__("DETAIL: Key (link_id)=(secret-row-id) is not present")
+            self.orig = _Orig("insert or update violates foreign key constraint")
+
+    async def _fail(*args, **kwargs):
+        raise _DBAPIErrorLike()
+
+    monkeypatch.setattr(maintenance, "_expire_audit", _fail)
+    with caplog.at_level(logging.ERROR, logger="app.modules.admin.maintenance"):
+        report = await run()
+
+    assert report.failures == 1
+    [rec] = [r for r in caplog.records if r.message == "maintenance_item_failed"]
+    assert rec.step == "audit_expiry" and rec.sqlstate == "23503"
+    assert rec.error_type == "_DBAPIErrorLike"
+    assert not rec.exc_info
+    assert "secret-row-id" not in caplog.text and "foreign key" not in caplog.text

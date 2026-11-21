@@ -101,3 +101,23 @@ def test_make_engine_honours_pool_settings(monkeypatch):
     monkeypatch.setattr(settings, "DB_POOL_TIMEOUT_SECONDS", 2.5)
     pool = db.make_engine("postgresql+asyncpg://u:p@localhost:1/db").pool
     assert (pool.size(), pool._max_overflow, pool._timeout) == (7, 3, 2.5)
+
+
+# --- PUBLIC_HOST shape (Task 16a item 4) --------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "bad", ["https://x", "http://localhost:8080", "x/y", "localhost:8080/", "x?y", "x#y", "u@x", "a b", ""]
+)
+def test_public_host_rejects_scheme_path_or_junk(monkeypatch, bad):
+    monkeypatch.setenv("SECRET_KEY", GOOD)
+    monkeypatch.setenv("PUBLIC_HOST", bad)
+    with pytest.raises(ValidationError, match="PUBLIC_HOST must be a bare host"):
+        Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("good", ["localhost:8080", "lnk.example.com", "[::1]:8080", "10.0.0.5"])
+def test_public_host_accepts_bare_host_with_optional_port(monkeypatch, good):
+    monkeypatch.setenv("SECRET_KEY", GOOD)
+    monkeypatch.setenv("PUBLIC_HOST", good)
+    assert Settings(_env_file=None).PUBLIC_HOST == good

@@ -3,8 +3,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Must run before any app import: point the app and alembic at the test DB.
-# Hermetic: a developer .env (e.g. a non-default nginx port) must not leak into tests.
+# Must run before the app reads settings: point the app and alembic at the test DB.
+# Hermetic: compose env_file passes the developer .env into the container, so every
+# Settings field is removed from the environment first (only TEST_DATABASE_URL is
+# kept), then exactly the values the suite needs are set. app.core.config only
+# defines the Settings class here; nothing reads the environment until get_settings().
+from app.core.config import Settings  # noqa: E402
+from tests.hermetic import scrub_settings_env  # noqa: E402
+
+scrub_settings_env(os.environ, Settings.model_fields)
 os.environ["PUBLIC_HOST"] = "localhost:8080"
 os.environ["ALLOWED_ORIGIN"] = "http://localhost:8080"
 os.environ["COOKIE_SECURE"] = "false"
@@ -13,7 +20,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL",
     "postgresql+asyncpg://linkforge:linkforge@postgres:5432/linkforge_test",
 )
-os.environ.setdefault("SECRET_KEY", "test-only-secret-key-0123456789-abcdefghij")
+os.environ["SECRET_KEY"] = "test-only-secret-key-0123456789-abcdefghij"
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402
