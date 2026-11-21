@@ -4,6 +4,10 @@ import sys
 from pathlib import Path
 
 # Must run before any app import: point the app and alembic at the test DB.
+# Hermetic: a developer .env (e.g. a non-default nginx port) must not leak into tests.
+os.environ["PUBLIC_HOST"] = "localhost:8080"
+os.environ["ALLOWED_ORIGIN"] = "http://localhost:8080"
+os.environ["COOKIE_SECURE"] = "false"
 os.environ["ENV"] = "test"
 os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL",

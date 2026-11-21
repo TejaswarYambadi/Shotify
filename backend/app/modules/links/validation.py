@@ -50,6 +50,16 @@ def _port_text(netloc: str) -> str:
     return sep + port
 
 
+def _public_hostname(public_host: str) -> str:
+    """Host part of PUBLIC_HOST: optional ':port' removed, lowercased, no trailing dot."""
+    h = public_host.strip().lower()
+    if h.startswith("["):  # bracketed IPv6, optional port
+        h = h[1 : h.index("]")] if "]" in h else h[1:]
+    elif h.count(":") == 1:  # host:port (more than one colon = bare IPv6 literal)
+        h = h.partition(":")[0]
+    return h.rstrip(".")
+
+
 def validate_destination(url: str, public_host: str) -> str:
     """Return the normalized URL or raise ValidationFailed (field destination_url).
 
@@ -78,7 +88,8 @@ def validate_destination(url: str, public_host: str) -> str:
 
     ascii_host = _to_ascii_host(host)
     # A trailing dot (FQDN form) names the same host, so ignore it here.
-    if ascii_host.rstrip(".") == public_host.strip().lower().rstrip("."):
+    # Ports are ignored: another port on our own host is still our host.
+    if ascii_host.rstrip(".") == _public_hostname(public_host):
         raise _bad_url("self_referential", "The URL must not point to LinkForge itself.")
 
     host_text = f"[{ascii_host}]" if ":" in ascii_host else ascii_host

@@ -2,6 +2,8 @@
 # Only nginx is published, and only on 127.0.0.1. The api port is NOT published:
 # X-Real-IP is set by nginx and must not be spoofable by direct access.
 # Needs a git-ignored root .env (see README): SECRET_KEY is required.
+name: linkforge
+
 x-app-env: &app-env
   ENV: ${ENV:-dev}   # local http stack stays "dev"; production sets ENV=prod (README)
   DATABASE_URL: postgresql+asyncpg://linkforge:${POSTGRES_PASSWORD:-linkforge}@postgres:5432/linkforge

@@ -187,3 +187,20 @@ def test_idn_at_limit_after_normalization_is_accepted():
     prefix = "https://xn--bcher-kva.de/"
     url = prefix + "x" * (2048 - len(prefix))
     assert validate(url) == url
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["http://localhost:8080/x", "http://localhost/x", "http://LOCALHOST.:8080/x", "http://localhost:9999/x"],
+)
+def test_self_referential_when_public_host_has_port(url):
+    assert code_of(url, "localhost:8080")[0] == "self_referential"
+
+
+def test_other_host_passes_when_public_host_has_port():
+    assert validate("http://example.com/x", "localhost:8080") == "http://example.com/x"
+
+
+@pytest.mark.parametrize("public", ["[::1]:8080", "[::1]", "::1"])
+def test_self_referential_ipv6_public_host(public):
+    assert code_of("http://[::1]:9/x", public)[0] == "self_referential"
