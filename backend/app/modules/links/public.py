@@ -11,6 +11,7 @@ from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import NotFound
+from app.modules.auth.public import CurrentUser, require_user
 from app.modules.links import repository
 
 
@@ -142,6 +143,7 @@ async def resolve_code(
 __all__ = [
     "NOT_FOUND_CODE",
     "UNAVAILABLE",
+    "CurrentUser",
     "DestinationVersion",
     "LinkAdminView",
     "LinkRef",
@@ -152,6 +154,7 @@ __all__ = [
     "get_owned_link",
     "history",
     "owned_link_ids",
+    "require_user",
     "resolve_code",
     "set_disabled",
 ]

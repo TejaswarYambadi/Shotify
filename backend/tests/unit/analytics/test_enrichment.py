@@ -119,6 +119,11 @@ def test_parse_is_cached_for_repeat_user_agents():
         ("android-app://com.slack/", None),
         ("https://", None),
         ("http://[::1", None),  # urlsplit raises ValueError
+        ("https://Example.COM./path", "example.com"),  # FQDN trailing dot stripped
+        ("https://.", None),
+        ("https://exa mple.com/", None),  # illegal character
+        ("https://exa%20mple.com/", None),
+        ("https://exämple.com/", None),  # non-ASCII (browsers send punycode)
     ],
 )
 def test_referrer_host(ref, expected):

@@ -9,12 +9,25 @@ ValueErrors), so neither str(exc) nor tracebacks are logged here.
 
 import logging
 import re
+import uuid
+from datetime import date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING
+
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import db
 from app.modules.analytics import repository
 from app.modules.analytics.enrichment import parse_user_agent, referrer_host
 from app.modules.analytics.geo import CountryLookup, NullCountryLookup, load_country_lookup
+from app.modules.analytics.schemas import (
+    AnalyticsOut,
+    BreakdownItem,
+    DailyPoint,
+    LinkSummariesOut,
+    LinkSummary,
+    VersionItem,
+)
+from app.modules.links import public as links
 
 if TYPE_CHECKING:  # runtime import would be circular (public imports service)
     from app.modules.analytics.public import ClickInput
@@ -76,7 +89,77 @@ async def record_click(data: "ClickInput") -> None:
                 is_bot=ua.is_bot,
             )
     except Exception as e:  # analytics must never break redirects (spec 6.1)
-        logger.error(
-            "click_record_failed",
-            extra={"link_id": str(data.link_id), "error_type": type(e).__name__},
-        )
+        extra = {"link_id": str(data.link_id), "error_type": type(e).__name__}
+        # SQLSTATE (e.g. 23503) is a fixed 5-char code: safe, unlike the driver message.
+        sqlstate = getattr(getattr(e, "orig", None), "sqlstate", None)
+        if isinstance(sqlstate, str) and len(sqlstate) == 5:
+            extra["sqlstate"] = sqlstate
+        logger.error("click_record_failed", extra=extra)
+
+
+# ---- reporting (spec 8.1, 17) ---------------------------------------------------
+# Source is raw ``clicks`` only: the longest range (12m = 365 days) equals the raw
+# retention window, and click_daily only holds totals rolled up AFTER retention.
+
+RANGE_DAYS = {"7d": 7, "30d": 30, "90d": 90, "12m": 365}
+SUMMARY_DAYS = 30
+MAX_SUMMARY_IDS = 100
+
+
+def _window(days: int) -> tuple[date, date]:
+    """The last ``days`` UTC days ending today, inclusive."""
+    end = datetime.now(timezone.utc).date()
+    return end - timedelta(days=days - 1), end
+
+
+async def link_report(
+    session: AsyncSession,
+    owner_id: uuid.UUID,
+    link_id: uuid.UUID,
+    range_: str,
+    *,
+    include_bots: bool,
+) -> AnalyticsOut:
+    """Per-link report. Deleted links stay readable (spec 17).
+
+    Raises:
+        NotFound: unknown link or someone else's (never 403).
+    """
+    await links.get_owned_link(session, owner_id, link_id)
+    start, end = _window(RANGE_DAYS[range_])
+    daily = await repository.daily_counts(session, link_id, start, end, include_bots=include_bots)
+    rows = await repository.breakdowns(session, link_id, start, end, include_bots=include_bots)
+
+    by_dim: dict[str, list[BreakdownItem]] = {
+        k: [] for k in ("countries", "devices", "browsers", "os", "referrers")
+    }
+    versions: list[VersionItem] = []
+    for dim, value, n in rows:
+        if dim == "versions":
+            versions.append(VersionItem(version=int(value or 0), clicks=n))
+        else:
+            by_dim[dim].append(BreakdownItem(value=value, clicks=n))
+    for items in by_dim.values():  # deterministic: clicks desc, value asc, NULL last
+        items.sort(key=lambda i: (-i.clicks, i.value is None, i.value or ""))
+    versions.sort(key=lambda v: v.version)
+
+    return AnalyticsOut(
+        total=sum(n for _, n in daily),
+        daily=[DailyPoint(day=d, clicks=n) for d, n in daily],
+        versions=versions,
+        **by_dim,
+    )
+
+
+async def link_summaries(
+    session: AsyncSession, owner_id: uuid.UUID, ids: list[uuid.UUID]
+) -> LinkSummariesOut:
+    """30-day non-bot click counts for the caller's own links; others are omitted."""
+    unique = list(dict.fromkeys(ids))  # drop duplicates, keep request order
+    owned = await links.owned_link_ids(session, owner_id, unique)
+    wanted = [i for i in unique if i in owned]
+    start, end = _window(SUMMARY_DAYS)
+    counts = await repository.clicks_by_link(session, wanted, start, end)
+    return LinkSummariesOut(
+        items=[LinkSummary(link_id=i, clicks_30d=counts.get(i, 0)) for i in wanted]
+    )

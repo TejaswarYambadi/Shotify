@@ -215,3 +215,43 @@ async def test_each_get_records_one_click(committed_client, committed_link, engi
     for _ in range(3):
         await committed_client.get(f"/{committed_link.code}")
     assert len(await fetch_clicks(engine)) == 3
+
+
+@pytest.mark.committed
+async def test_db_failure_log_carries_sqlstate_but_no_message_text(
+    committed_client, json_logs
+):
+    """FK violation -> SQLSTATE 23503 logged; the driver message (values) is not."""
+    await analytics_public.record_click(
+        analytics_public.ClickInput(
+            link_id=uuid.uuid4(),
+            version=1,
+            ip=VISITOR_IP,
+            user_agent=None,
+            referer=None,
+            clicked_at=datetime.now(timezone.utc),
+        )
+    )
+    [rec] = [x for x in json_logs.records() if x["message"] == "click_record_failed"]
+    assert rec["sqlstate"] == "23503"
+    assert "violates foreign key" not in json_logs.text and VISITOR_IP not in json_logs.text
+
+
+@pytest.mark.committed
+async def test_non_db_failure_log_has_no_sqlstate(committed_client, json_logs, monkeypatch):
+    def _dead_maker():
+        raise ConnectionRefusedError("db down")
+
+    monkeypatch.setattr(db, "SessionMaker", _dead_maker)
+    await analytics_public.record_click(
+        analytics_public.ClickInput(
+            link_id=uuid.uuid4(),
+            version=1,
+            ip=None,
+            user_agent=None,
+            referer=None,
+            clicked_at=datetime.now(timezone.utc),
+        )
+    )
+    [rec] = [x for x in json_logs.records() if x["message"] == "click_record_failed"]
+    assert "sqlstate" not in rec

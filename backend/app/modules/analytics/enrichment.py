@@ -4,6 +4,7 @@ The raw user agent and referrer are never stored or logged; only these
 derived values are.
 """
 
+import re
 from functools import lru_cache
 from typing import Literal, NamedTuple
 from urllib.parse import urlsplit
@@ -42,6 +43,7 @@ _DESKTOP_OS = {
 _FIELD_MAX = 50  # browser / os CHECK (length <= 50)
 _HOST_MAX = 253  # referrer_host CHECK (length <= 253)
 _UA_MAX = 512  # bound regex work on pathological user agents
+_HOST_RE = re.compile(r"[a-z0-9._:-]+")  # DNS labels, IPv4, bracket-less IPv6
 
 
 class UAInfo(NamedTuple):
@@ -102,5 +104,8 @@ def referrer_host(ref: str | None) -> str | None:
     except ValueError:  # e.g. unbalanced IPv6 brackets
         return None
     if parts.scheme.lower() not in ("http", "https") or not host:
+        return None
+    host = host.rstrip(".")  # FQDN form "example.com." -> "example.com"
+    if not host or not _HOST_RE.fullmatch(host):  # spaces, %-escapes, non-ASCII
         return None
     return host[:_HOST_MAX]
