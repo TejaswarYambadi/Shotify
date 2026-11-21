@@ -1,0 +1,86 @@
+/* LinkForge "Cyanotype Instrument" tokens (docs/frontend/2026-11-21-design-directions.md).
+   Every colour in the app comes from here; dark mode redefines the same names. */
+:root {
+  --paper: #f5f8fc;
+  --surface: #ffffff;
+  --ink: #0f1b2d;
+  --slate: #4e5d75;
+  --muted: #6b7a92;
+  --rule: #dce4ef;
+  --rule-strong: #c4d1e3;
+  --signal: #1f5fcc;
+  --signal-hover: #184fae;
+  --signal-ink: #ffffff;
+  --wash: #e9f1fd;
+  --wash-strong: #d6e5fb;
+  --chart: #2563c9;
+  --chart-grid: #e6ecf4;
+  --halt: #b42318;
+  --halt-wash: #fdeceb;
+  --caution: #8a5a00;
+  --caution-wash: #fbf2dd;
+  --good: #1e6e46;
+  --good-wash: #e4f4ea;
+  --focus: #1f5fcc;
+
+  /* The one gradient: rail + auth panel only. */
+  --rail-gradient: linear-gradient(168deg, #e3eefd 0%, #eef4fd 46%, #f7faff 100%);
+  --grid-line: rgba(31, 95, 204, 0.07);
+
+  --font-ui: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius: 6px; /* inputs, buttons */
+  --radius-panel: 10px; /* panels only; tables have none */
+  --shadow-pop: 0 12px 32px -12px rgba(15, 27, 45, 0.28), 0 2px 6px rgba(15, 27, 45, 0.06);
+  --rail-width: 236px;
+  --content-max: 1120px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b121d;
+    --surface: #111a27;
+    --ink: #e6edf7;
+    --slate: #9aa9bf;
+    --muted: #8495ad;
+    --rule: #233047;
+    --rule-strong: #2f3f5a;
+    --signal: #7faaf0;
+    --signal-hover: #a2c2f5;
+    --signal-ink: #0b121d;
+    --wash: #16243a;
+    --wash-strong: #1d3050;
+    --chart: #5b8fe6;
+    --chart-grid: #1c283b;
+    --halt: #f28b82;
+    --halt-wash: #3a1a1a;
+    --caution: #e3b45c;
+    --caution-wash: #33270f;
+    --good: #6fcf97;
+    --good-wash: #12301f;
+    --focus: #a2c2f5;
+    --rail-gradient: linear-gradient(168deg, #13213a 0%, #0f1a2c 50%, #0c1422 100%);
+    --grid-line: rgba(127, 170, 240, 0.06);
+    --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}

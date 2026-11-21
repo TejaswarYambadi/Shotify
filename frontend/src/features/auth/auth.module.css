@@ -1,0 +1,170 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+/* Left: the brand panel (shares the rail's gradient + blueprint grid). */
+.brandPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-7);
+  padding: var(--space-7) clamp(var(--space-6), 6vw, 88px);
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--rail-gradient);
+  border-right: 1px solid var(--rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.pitch {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 34rem;
+}
+
+.headline {
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+}
+
+.lead {
+  color: var(--slate);
+  font-size: 1.0625rem;
+  max-width: 44ch;
+}
+
+/* The example token, drawn as it appears in the product. */
+.specimen {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.specimenToken {
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  letter-spacing: -0.02em;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--signal);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.specimenHost {
+  color: var(--muted);
+}
+
+.specimenCode {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.specimenDest {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--slate);
+  padding-left: var(--space-4);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  color: var(--slate);
+  font-size: var(--text-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.facts svg {
+  color: var(--signal);
+}
+
+/* Right: the form. */
+.formSide {
+  display: grid;
+  place-items: center;
+  padding: var(--space-7) var(--space-5);
+  background: var(--surface);
+}
+
+.form {
+  width: min(400px, 100%);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.formHead {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.formHead p {
+  color: var(--slate);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.submit {
+  width: 100%;
+  min-height: 44px;
+}
+
+.switch {
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brandPanel {
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pitch .lead,
+  .facts,
+  .specimen {
+    display: none;
+  }
+
+  .headline {
+    font-size: 1.5rem;
+  }
+
+  .formSide {
+    place-items: start center;
+    padding: var(--space-6) var(--space-4);
+  }
+}

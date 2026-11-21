@@ -31,3 +31,6 @@ Thumbs.db
 
 # GeoIP database (downloaded, not committed)
 backend/data/
+
+# TypeScript incremental build info
+*.tsbuildinfo
