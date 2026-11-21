@@ -325,3 +325,37 @@ async def test_register_rejects_unicode_format_characters_with_422(
     assert r.json()["code"] == "validation_failed"
     assert r.json()["errors"][0]["field"] == field
     assert await _count(db_session, "SELECT count(*) FROM users") == 0
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Ma‌ria",  # ZWNJ: required for correct spelling in Persian and Indic scripts
+        "Ada \U0001F468‍\U0001F469‍\U0001F467",  # emoji ZWJ sequence
+        "Ada­Lovelace",  # soft hyphen
+    ],
+)
+async def test_register_accepts_names_with_zwj_zwnj_or_soft_hyphen(client, db_session, name):
+    r = await client.post(URL, json={"name": name, "email": "zw@x.io", "password": "first-pass-1"})
+    assert r.status_code == 202
+    assert await _count(db_session, "SELECT count(*) FROM users") == 1
+
+
+@pytest.mark.parametrize(
+    "cf", ["‎", "‏", "‪", "‮", "⁦", "⁩", "​", "⁠", "﻿"]
+)
+async def test_register_rejects_bidi_and_invisible_padding_in_names(client, db_session, cf):
+    r = await client.post(
+        URL, json={"name": f"Ad{cf}a", "email": "bidi@x.io", "password": "first-pass-1"}
+    )
+    assert r.status_code == 422
+    assert r.json()["errors"][0]["field"] == "name"
+
+
+@pytest.mark.parametrize("cf", ["‍", "‌", "­"])
+async def test_register_still_rejects_every_format_character_in_emails(client, db_session, cf):
+    r = await client.post(
+        URL, json={"name": "Ada", "email": f"a{cf}da@x.io", "password": "first-pass-1"}
+    )
+    assert r.status_code == 422
+    assert r.json()["errors"][0]["field"] == "email"

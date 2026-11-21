@@ -125,3 +125,42 @@ def test_public_host_accepts_bare_host_with_optional_port(monkeypatch, good):
     monkeypatch.setenv("SECRET_KEY", GOOD)
     monkeypatch.setenv("PUBLIC_HOST", good)
     assert Settings(_env_file=None).PUBLIC_HOST == good
+
+
+# --- secrets hidden from repr (16a fix round 1, ruling c) ---------------------------
+
+
+def test_settings_repr_hides_secret_key_and_database_url(monkeypatch):
+    secret = "s3cr3t-" + "k" * 40
+    url = "postgresql+asyncpg://app:db-pa55word@db.internal:5432/linkforge"
+    monkeypatch.setenv("SECRET_KEY", secret)
+    monkeypatch.setenv("DATABASE_URL", url)
+    s = Settings(_env_file=None)
+    assert (s.SECRET_KEY, s.DATABASE_URL) == (secret, url)  # values still usable
+    for text_form in (repr(s), str(s)):
+        assert secret not in text_form and "db-pa55word" not in text_form
+
+
+# --- dotenv loading is configurable / off in tests (ruling d) ------------------------
+
+
+def test_load_settings_reads_dotenv_named_by_linkforge_env_file(monkeypatch, tmp_path):
+    from app.core.config import load_settings
+
+    env = tmp_path / "custom.env"
+    env.write_text("REGISTER_PER_IP_LIMIT=2\n")
+    monkeypatch.setenv("LINKFORGE_ENV_FILE", str(env))
+    assert load_settings().REGISTER_PER_IP_LIMIT == 2
+
+
+def test_tests_never_load_a_dotenv_file(monkeypatch, tmp_path):
+    """conftest sets LINKFORGE_ENV_FILE='' so even a backend/.env cannot leak in."""
+    import os
+
+    from app.core.config import load_settings
+
+    assert os.environ["LINKFORGE_ENV_FILE"] == ""
+    (tmp_path / ".env").write_text("REGISTER_PER_IP_LIMIT=2\nGEOIP_DB_PATH=/bogus\n")
+    monkeypatch.chdir(tmp_path)  # a .env in the working directory, as backend/.env would be
+    s = load_settings()
+    assert (s.REGISTER_PER_IP_LIMIT, s.GEOIP_DB_PATH) == (10, "data/dbip-country-lite.mmdb")

@@ -364,9 +364,113 @@ async def test_login_waiting_too_long_for_the_email_lock_returns_429(
         r = await login(committed_client, "held@x.io", "bad-pass-1")
         await holder.rollback()
     assert r.status_code == 429
-    assert r.headers["Retry-After"] == "1"
+    assert r.json()["code"] == "login_busy"
+    assert "failed" not in r.json()["detail"].lower()
+    assert r.headers["Retry-After"] == "1"  # the 200 ms lock timeout, in whole seconds (ceil)
     assert spy_verify == []
     assert await _attempt_outcomes(engine) == {}  # the blocked attempt left no row
+
+
+def test_login_busy_retry_after_is_the_lock_timeout_in_whole_seconds(monkeypatch):
+    from app.modules.auth import service as auth_service
+
+    monkeypatch.setattr(auth_service, "LOGIN_LOCK_TIMEOUT_MS", 5_000)
+    assert auth_service._login_busy().retry_after_seconds == 5
+    monkeypatch.setattr(auth_service, "LOGIN_LOCK_TIMEOUT_MS", 2_500)
+    assert auth_service._login_busy().retry_after_seconds == 3
+
+
+@pytest.mark.committed
+async def test_login_waiting_too_long_for_a_worker_slot_returns_login_busy(
+    committed_client, engine, monkeypatch, spy_verify
+):
+    """All per-worker login slots taken: give up with 429 login_busy, hold no connection."""
+    from app.modules.auth import service as auth_service
+
+    monkeypatch.setattr(get_settings(), "LOGIN_MAX_CONCURRENT_PER_WORKER", 1)
+    monkeypatch.setattr(auth_service, "LOGIN_LOCK_TIMEOUT_MS", 200)
+    slots = auth_service._login_semaphore()
+    await slots.acquire()  # occupy the only slot
+    try:
+        r = await login(committed_client, "slot@x.io", "bad-pass-1")
+    finally:
+        slots.release()
+    assert r.status_code == 429 and r.json()["code"] == "login_busy"
+    assert r.headers["Retry-After"] == "1"
+    assert spy_verify == []
+    assert await _attempt_outcomes(engine) == {}
+
+
+def test_login_concurrency_defaults_to_half_the_pool(monkeypatch):
+    from app.modules.auth import service as auth_service
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "LOGIN_MAX_CONCURRENT_PER_WORKER", None)
+    monkeypatch.setattr(settings, "DB_POOL_SIZE", 5)
+    assert auth_service._login_slot_count() == 2
+    monkeypatch.setattr(settings, "DB_POOL_SIZE", 1)
+    assert auth_service._login_slot_count() == 1
+    monkeypatch.setattr(settings, "LOGIN_MAX_CONCURRENT_PER_WORKER", 4)
+    assert auth_service._login_slot_count() == 4
+
+
+@pytest.mark.committed
+async def test_concurrent_correct_logins_cannot_starve_the_redirect_pool(
+    committed_client, engine, monkeypatch
+):
+    """Review finding (16a fix 1): logins hold a pooled connection through the lock
+    wait and Argon2, so they must be capped per worker or redirects starve.
+
+    Tiny shared pool (2 connections, 0.5 s checkout timeout), Argon2 slowed to 1 s,
+    4 concurrent CORRECT logins for one account: a redirect issued meanwhile must
+    still get a connection (302, not 503), and every login must still succeed.
+    """
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from app.core.db import get_session
+    from tests.conftest import TEST_URL
+
+    monkeypatch.setattr(get_settings(), "LOGIN_MAX_CONCURRENT_PER_WORKER", 1)
+    await _insert_committed_user(engine, "busy@x.io")
+    async with engine.begin() as conn:
+        owner = (await conn.execute(text("SELECT id FROM users"))).scalar_one()
+        await conn.execute(text("INSERT INTO short_codes (code) VALUES ('starve')"))
+        await conn.execute(
+            text(
+                "INSERT INTO links (owner_id, code, is_custom_alias, destination_url) "
+                "VALUES (:o, 'starve', false, 'https://example.com/')"
+            ),
+            {"o": owner},
+        )
+
+    real_verify = passwords.verify_password
+
+    async def slow_verify(raw: str, hashed: str) -> bool:
+        await asyncio.sleep(1.0)  # slow Argon2 (or a backed-up thread pool): > pool timeout
+        return await real_verify(raw, hashed)
+
+    monkeypatch.setattr(passwords, "verify_password", slow_verify)
+    tiny = create_async_engine(TEST_URL, pool_size=2, max_overflow=0, pool_timeout=0.5)
+    maker = async_sessionmaker(tiny, expire_on_commit=False)
+
+    async def _override():
+        async with maker() as s:
+            yield s
+
+    committed_client.app.dependency_overrides[get_session] = _override
+    try:
+        logins = [
+            asyncio.create_task(login(committed_client, "busy@x.io")) for _ in range(4)
+        ]
+        await asyncio.sleep(0.3)  # logins are now queued on the lock / in Argon2
+        redirect = await committed_client.get("/starve", follow_redirects=False)
+        results = await asyncio.gather(*logins)
+    finally:
+        await tiny.dispose()
+    assert redirect.status_code == 302
+    # Without the cap all pooled connections stay held (lock waiter + 1 s Argon2)
+    # past the 0.5 s checkout timeout, and the redirect gets 503.
+    assert [r.status_code for r in results] == [200] * 4
 
 
 # --- sessions --------------------------------------------------------------

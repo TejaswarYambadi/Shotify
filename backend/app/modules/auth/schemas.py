@@ -27,11 +27,28 @@ def _reject_control_chars(value: str) -> str:
 
 
 def _reject_format_chars(value: str) -> str:
-    """Reject Unicode category Cf (zero-width, bidi overrides like U+202E, word
-    joiner, BOM): invisible characters that let a name or email impersonate another.
-    Registration only, so existing accounts can still log in."""
+    """Emails: reject every Unicode category Cf character (zero-width, bidi overrides
+    like U+202E, word joiner, BOM): invisible characters that let one address
+    impersonate another. Registration only, so existing accounts can still log in."""
     if any(unicodedata.category(c) == "Cf" for c in value):
         raise ValueError("Must not contain invisible formatting characters.")
+    return value
+
+
+# Names: only the Cf characters that reorder or pad text invisibly. ZWJ (U+200D,
+# emoji sequences), ZWNJ (U+200C, Persian/Indic spelling) and soft hyphen (U+00AD)
+# are legitimate in names and stay allowed.
+_NAME_DENIED_CHARS = frozenset(
+    "‎‏"  # LRM, RLM
+    "‪‫‬‭‮"  # bidi embeddings / overrides, PDF
+    "⁦⁧⁨⁩"  # bidi isolates, PDI
+    "​⁠﻿"  # zero-width space, word joiner, BOM / ZWNBSP
+)
+
+
+def _reject_name_bidi_and_padding(value: str) -> str:
+    if any(c in _NAME_DENIED_CHARS for c in value):
+        raise ValueError("Must not contain bidirectional control or invisible spacing characters.")
     return value
 
 
@@ -51,7 +68,7 @@ class RegisterIn(BaseModel):
     @field_validator("name")
     @classmethod
     def _name(cls, v: str) -> str:
-        return _reject_format_chars(_reject_control_chars(v))
+        return _reject_name_bidi_and_padding(_reject_control_chars(v))
 
     @field_validator("email")
     @classmethod

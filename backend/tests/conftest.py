@@ -12,6 +12,7 @@ from app.core.config import Settings  # noqa: E402
 from tests.hermetic import scrub_settings_env  # noqa: E402
 
 scrub_settings_env(os.environ, Settings.model_fields)
+os.environ["LINKFORGE_ENV_FILE"] = ""  # no dotenv at all: a backend/.env cannot leak in
 os.environ["PUBLIC_HOST"] = "localhost:8080"
 os.environ["ALLOWED_ORIGIN"] = "http://localhost:8080"
 os.environ["COOKIE_SECURE"] = "false"

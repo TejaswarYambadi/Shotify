@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -14,8 +15,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     ENV: Literal["dev", "test", "prod"] = "dev"
-    DATABASE_URL: str = DEV_DATABASE_URL
-    SECRET_KEY: str  # required, no default: startup fails when missing
+    # repr=False: the URL can carry the DB password; SECRET_KEY signs/HMACs. Neither
+    # may appear in a repr (tracebacks, pytest failure output, debug logging).
+    DATABASE_URL: str = Field(DEV_DATABASE_URL, repr=False)
+    SECRET_KEY: str = Field(repr=False)  # required, no default: startup fails when missing
     ALLOWED_ORIGIN: str = "http://localhost:8080"
     PUBLIC_HOST: str = "localhost:8080"
     COOKIE_SECURE: bool = False
@@ -29,6 +32,9 @@ class Settings(BaseSettings):
     DB_POOL_SIZE: int = Field(5, ge=1)
     DB_MAX_OVERFLOW: int = Field(10, ge=0)
     DB_POOL_TIMEOUT_SECONDS: float = Field(30, gt=0)
+    # Logins that may hold a pooled connection at once (per-email lock wait + Argon2),
+    # per worker. None = max(1, DB_POOL_SIZE // 2), leaving the rest for redirects.
+    LOGIN_MAX_CONCURRENT_PER_WORKER: int | None = Field(None, ge=1)
 
     # Rate limits (spec 8.3, "limits are configurable"). Windows are in seconds.
     LOGIN_FAILED_PER_EMAIL_LIMIT: int = Field(5, ge=1)
@@ -77,6 +83,21 @@ class Settings(BaseSettings):
         return self
 
 
+# Which dotenv file get_settings() reads. LINKFORGE_ENV_FILE overrides the default
+# ".env" (relative to the working directory); an empty value disables dotenv
+# loading entirely (the test suite sets it so a backend/.env can never leak in).
+ENV_FILE_VAR = "LINKFORGE_ENV_FILE"
+
+
+def settings_env_file() -> str | None:
+    return os.environ.get(ENV_FILE_VAR, ".env") or None
+
+
+def load_settings() -> Settings:
+    """Build Settings from the environment plus the dotenv file chosen above."""
+    return Settings(_env_file=settings_env_file())
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return load_settings()

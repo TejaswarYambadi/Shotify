@@ -1,5 +1,6 @@
 """Auth business rules. No FastAPI here; SQL lives in the repository."""
 
+import asyncio
 import math
 import uuid
 from dataclasses import dataclass
@@ -30,8 +31,8 @@ ATTEMPT_RETENTION = timedelta(hours=24)
 _MAX_TOKEN_LEN = 256
 
 LOGIN_FAILED_DETAIL = "Invalid email or password"
-# Max wait for the per-email login lock. Each queued login holds a pooled
-# connection, so a long wait would let one hammered email starve the pool.
+# Max wait for a worker login slot, and again for the per-email login lock (a
+# lock waiter holds a pooled connection, so the wait must stay short).
 LOGIN_LOCK_TIMEOUT_MS = 5_000
 
 # Used when the client address is unknown, so such requests still share a bucket.
@@ -160,7 +161,10 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
        email reaches Argon2 at most LOGIN_FAILED_PER_EMAIL_LIMIT times.
        Cost: one user's logins run one at a time, each holding a pooled
        connection (and an open transaction) while waiting and during Argon2.
-       Guard 1 runs first, which bounds how many waiters one IP can queue.
+       So guard 2 runs only inside a per-worker login slot
+       (LOGIN_MAX_CONCURRENT_PER_WORKER, default DB_POOL_SIZE // 2), acquired
+       while the session holds no connection: logins can never take more than
+       that share of the pool the redirect uses, whatever the traffic.
 
     A blocked attempt deletes its own row: it never reached Argon2, so it is not a
     "failed login", and keeping it would push Retry-After out indefinitely. Only
@@ -174,8 +178,10 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
     the same 401. All three failures take the same path and raise the identical error.
 
     Raises:
-        RateLimited: too many failed logins for this email or IP in the window, or
-            the per-email lock was not obtained within LOGIN_LOCK_TIMEOUT_MS.
+        RateLimited: ``rate_limited`` for too many failed logins for this email or
+            IP in the window; ``login_busy`` when no worker slot or the per-email
+            lock was obtained within LOGIN_LOCK_TIMEOUT_MS (Retry-After = that
+            timeout in whole seconds).
         Unauthenticated: wrong password, unknown email, or suspended account.
     """
     settings = get_settings()
@@ -196,7 +202,35 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
         await repo.delete_attempt(attempt_id)
         await session.commit()
         raise _login_rate_limited(_retry_after(by_ip, window))
+    # End the read transaction: the session holds NO pooled connection while it
+    # waits for a worker login slot below.
+    await session.commit()
 
+    # Per-worker cap on logins that may hold a pooled connection through the
+    # per-email lock wait and Argon2 (16a review): without it, concurrent CORRECT
+    # logins (which never count as failures) could occupy the whole pool the
+    # redirect shares. Waiting here costs no connection.
+    slots = _login_semaphore()
+    try:
+        await asyncio.wait_for(slots.acquire(), LOGIN_LOCK_TIMEOUT_MS / 1000)
+    except TimeoutError:
+        await _drop_attempt(session, repo, attempt_id)
+        raise _login_busy() from None
+    try:
+        return await _login_serialized(session, repo, data, attempt_id, window)
+    finally:
+        slots.release()
+
+
+async def _login_serialized(
+    session: AsyncSession,
+    repo: AuthRepository,
+    data: LoginIn,
+    attempt_id: int,
+    window: timedelta,
+) -> LoginResult:
+    """Guard 2 + verify + outcome, run while holding a worker login slot."""
+    settings = get_settings()
     # Guard 2: per email, serialized. The transaction (and lock) stays open until
     # the outcome is committed below.
     try:
@@ -205,16 +239,14 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
         if getattr(exc.orig, "sqlstate", None) != LOCK_NOT_AVAILABLE:
             raise
         await session.rollback()
-        await repo.delete_attempt(attempt_id)
-        await session.commit()
-        raise _login_rate_limited(1) from None
+        await _drop_attempt(session, repo, attempt_id)
+        raise _login_busy() from None
     by_email = await repo.email_attempts_since(
         kind="login", email_lower=data.email, window=window, outcomes=("failed",)
     )
     # Own row is pending (not counted), so ">=" here equals the old "own row > limit".
     if by_email.count >= settings.LOGIN_FAILED_PER_EMAIL_LIMIT:
-        await repo.delete_attempt(attempt_id)
-        await session.commit()
+        await _drop_attempt(session, repo, attempt_id)
         raise _login_rate_limited(_retry_after(by_email, window))
 
     user = await repo.get_user_by_email(data.email)
@@ -243,12 +275,49 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
     return LoginResult(token=token, context=_context(user, token_hash))
 
 
+async def _drop_attempt(session: AsyncSession, repo: AuthRepository, attempt_id: int) -> None:
+    """A blocked attempt never reached Argon2: remove its row (see login docstring)."""
+    await repo.delete_attempt(attempt_id)
+    await session.commit()
+
+
 def _login_rate_limited(retry_after_seconds: int) -> RateLimited:
     return RateLimited(
         "rate_limited",
         "Too many failed login attempts. Try again later.",
         retry_after_seconds=retry_after_seconds,
     )
+
+
+def _login_busy() -> RateLimited:
+    """Lock wait or worker slot wait timed out. Says nothing about the account or
+    failures (email-existence-blind); retry after one full lock timeout."""
+    return RateLimited(
+        "login_busy",
+        "Too many logins are in progress right now. Try again shortly.",
+        retry_after_seconds=max(1, math.ceil(LOGIN_LOCK_TIMEOUT_MS / 1000)),
+    )
+
+
+# (event loop, size, semaphore): one per worker process. Rebuilt when the running
+# loop or the configured size changes (only happens in tests: one loop per test).
+_login_slots: tuple[asyncio.AbstractEventLoop, int, asyncio.Semaphore] | None = None
+
+
+def _login_slot_count() -> int:
+    settings = get_settings()
+    if settings.LOGIN_MAX_CONCURRENT_PER_WORKER is not None:
+        return settings.LOGIN_MAX_CONCURRENT_PER_WORKER
+    return max(1, settings.DB_POOL_SIZE // 2)
+
+
+def _login_semaphore() -> asyncio.Semaphore:
+    global _login_slots
+    loop = asyncio.get_running_loop()
+    size = _login_slot_count()
+    if _login_slots is None or _login_slots[0] is not loop or _login_slots[1] != size:
+        _login_slots = (loop, size, asyncio.Semaphore(size))
+    return _login_slots[2]
 
 
 async def resolve_session(session: AsyncSession, token: str | None) -> AuthContext:
