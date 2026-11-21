@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import (  # noqa: E402
 )
 
 from app.core.config import get_settings  # noqa: E402
+from app.core import db  # noqa: E402
 from app.core.db import get_session, make_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
 
@@ -71,8 +72,19 @@ def _http_client(app) -> httpx.AsyncClient:
 
 
 @pytest_asyncio.fixture
-async def client(db_session):
+async def client(db_session, monkeypatch):
     app = create_app()
+    # analytics.record_click opens its OWN session (R6 exception): bind it to this
+    # test's connection (savepoints) so clicks join the rolled-back transaction.
+    monkeypatch.setattr(
+        db,
+        "SessionMaker",
+        async_sessionmaker(
+            bind=db_session.bind,
+            join_transaction_mode="create_savepoint",
+            expire_on_commit=False,
+        ),
+    )
 
     async def _override():
         yield db_session
@@ -84,9 +96,11 @@ async def client(db_session):
 
 
 @pytest_asyncio.fixture
-async def committed_client(engine):
+async def committed_client(engine, monkeypatch):
     """Real committed sessions; all tables truncated afterwards."""
     maker = async_sessionmaker(engine, expire_on_commit=False)
+    # record_click's own sessions use the per-test engine (no cross-loop pool reuse).
+    monkeypatch.setattr(db, "SessionMaker", maker)
     app = create_app()
 
     async def _override():

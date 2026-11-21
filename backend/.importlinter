@@ -47,6 +47,8 @@ forbidden_modules =
     app.modules.*.models
     app.modules.*.repository
     app.modules.*.service
+    app.modules.*.schemas
+    app.modules.*.router
 allow_indirect_imports = True
 ignore_imports =
     app.modules.auth.** -> app.modules.auth.**
@@ -61,6 +63,8 @@ forbidden_modules =
     app.modules.*.models
     app.modules.*.repository
     app.modules.*.service
+    app.modules.*.schemas
+    app.modules.*.router
 allow_indirect_imports = True
 ignore_imports =
     app.modules.links.** -> app.modules.links.**
@@ -75,6 +79,8 @@ forbidden_modules =
     app.modules.*.models
     app.modules.*.repository
     app.modules.*.service
+    app.modules.*.schemas
+    app.modules.*.router
 allow_indirect_imports = True
 ignore_imports =
     app.modules.analytics.** -> app.modules.analytics.**
@@ -89,7 +95,29 @@ forbidden_modules =
     app.modules.*.models
     app.modules.*.repository
     app.modules.*.service
+    app.modules.*.schemas
+    app.modules.*.router
 allow_indirect_imports = True
 ignore_imports =
     app.modules.redirect.** -> app.modules.redirect.**
 unmatched_ignore_imports_alerting = none
+
+# analytics may depend on links.public only (spec 5.1: analytics -> links).
+# Indirect imports allowed: links itself depends on auth.
+[importlinter:contract:analytics-not-auth]
+name = analytics never imports auth (only links.public)
+type = forbidden
+source_modules =
+    app.modules.analytics
+forbidden_modules =
+    app.modules.auth
+allow_indirect_imports = True
+
+# admin -> auth, links, analytics only (spec 5.1); never the redirect hot path.
+[importlinter:contract:admin-not-redirect]
+name = admin never imports redirect
+type = forbidden
+source_modules =
+    app.modules.admin
+forbidden_modules =
+    app.modules.redirect
