@@ -228,6 +228,31 @@ class AuthRepository:
         stmt = select(func.count()).select_from(User).where(User.is_operator.is_(True))
         return (await self.session.execute(stmt)).scalar_one()
 
+    async def count_active_operators(self) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(User)
+            .where(User.is_operator.is_(True), User.status == "active")
+        )
+        return (await self.session.execute(stmt)).scalar_one()
+
+    async def lock_user_pending_since(self, user_id: uuid.UUID, cutoff: datetime) -> bool:
+        """FOR UPDATE the user row if still pending deletion since ``cutoff``.
+
+        Holding this lock blocks a concurrent cancel (UPDATE) and new links (their FK
+        check takes FOR KEY SHARE on this row) until the caller's transaction ends.
+        """
+        stmt = (
+            select(User.id)
+            .where(
+                User.id == user_id,
+                User.status == "pending_deletion",
+                User.deletion_requested_at <= cutoff,
+            )
+            .with_for_update()
+        )
+        return (await self.session.execute(stmt)).scalar_one_or_none() is not None
+
     async def users_pending_since(self, cutoff: datetime) -> list[uuid.UUID]:
         stmt = select(User.id).where(
             User.status == "pending_deletion", User.deletion_requested_at <= cutoff

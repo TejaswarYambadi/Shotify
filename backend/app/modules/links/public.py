@@ -5,7 +5,7 @@ Functions here take the AsyncSession first, and never commit (R6): writers flush
 
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -143,8 +143,51 @@ async def resolve_code(
     return Target(row.link_id, row.destination_url, row.destination_version)
 
 
+# ---- purge (spec 6.4), driven by the admin maintenance job. Never commit (R6).
+
+# A soft-deleted link is restorable while deleted_at >= now - 30 days (service
+# RESTORE_WINDOW); it becomes due for purge only once strictly older than that.
+PURGE_AFTER = timedelta(days=30)
+
+
+async def links_due_for_purge(session: AsyncSession, now: datetime) -> list[uuid.UUID]:
+    """Links soft-deleted more than 30 days before ``now`` (no longer restorable)."""
+    return await repository.ids_deleted_before(session, now - PURGE_AFTER)
+
+
+async def link_ids_of_user(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+    """Every link the user owns, deleted or not (account purge)."""
+    return await repository.ids_of_owner(session, user_id)
+
+
+async def purge_link(
+    session: AsyncSession, link_id: uuid.UUID, now: datetime, *, only_if_due: bool = False
+) -> bool:
+    """Retire the link's code, then hard-delete the link, in the caller's transaction.
+
+    The link row is locked first; ``short_codes.retired_at`` is set BEFORE the link
+    row disappears, and the short_codes row itself is never deleted, so the code can
+    never be issued again. Cascades remove link_destinations, clicks and click_daily;
+    callers delete clicks in batches beforehand to keep this transaction small.
+
+    With ``only_if_due`` the link must still be deleted more than 30 days before
+    ``now`` (guards against a restore between selection and purge).
+    Returns False (and changes nothing) when the link is gone or no longer due.
+    """
+    code = await repository.lock_for_purge(
+        session, link_id, now - PURGE_AFTER if only_if_due else None
+    )
+    if code is None:
+        return False
+    await repository.retire_code(session, code, now)
+    await repository.delete_link_row(session, link_id)
+    await session.flush()
+    return True
+
+
 __all__ = [
     "NOT_FOUND_CODE",
+    "PURGE_AFTER",
     "UNAVAILABLE",
     "CurrentUser",
     "DestinationVersion",
@@ -156,7 +199,10 @@ __all__ = [
     "get_link_by_code",
     "get_owned_link",
     "history",
+    "link_ids_of_user",
+    "links_due_for_purge",
     "owned_link_ids",
+    "purge_link",
     "require_user",
     "resolve_code",
     "set_disabled",

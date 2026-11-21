@@ -11,9 +11,11 @@ the caller's other writes (audit rows, link purges) and batches can be rolled ba
 from app.modules.auth.dependencies import require_user, require_user_allow_pending
 from app.modules.auth.service import (
     CurrentUser,
+    count_active_operators,
     count_operators,
     delete_expired,
     get_user_by_email,
+    lock_due_user,
     purge_user,
     revoke_all_sessions,
     set_operator,
@@ -27,9 +29,11 @@ AUTH_USER_STATUS_VIEW = "auth_user_status"
 __all__ = [
     "AUTH_USER_STATUS_VIEW",
     "CurrentUser",
+    "count_active_operators",
     "count_operators",
     "delete_expired",
     "get_user_by_email",
+    "lock_due_user",
     "purge_user",
     "require_user",
     "require_user_allow_pending",

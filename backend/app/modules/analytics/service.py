@@ -10,7 +10,7 @@ ValueErrors), so neither str(exc) nor tracebacks are logged here.
 import logging
 import re
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import TYPE_CHECKING
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -163,3 +163,66 @@ async def link_summaries(
     return LinkSummariesOut(
         items=[LinkSummary(link_id=i, clicks_30d=counts.get(i, 0)) for i in wanted]
     )
+
+
+# ---- retention (spec 6.4 / 6.5), driven by the admin maintenance job --------------
+# Execute only (R6): the maintenance job owns every transaction and batch commit.
+
+RAW_RETENTION = timedelta(days=365)
+# Recently rolled days are recomputed each run, so clicks recorded a moment after
+# midnight (background task) still land in yesterday's total.
+RECOMPUTE_DAYS = 1
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def _midnight(day: date) -> datetime:
+    return datetime.combine(day, time.min, tzinfo=timezone.utc)
+
+
+def retention_cutoff(now: datetime) -> datetime:
+    """Midnight UTC 365 days before today: raw clicks before it expire.
+
+    Day-aligned on purpose: a UTC day is either fully kept or fully expired, so a
+    retained day's raw rows are always complete when it is (re)rolled up.
+    """
+    return _midnight(now.astimezone(timezone.utc).date() - RAW_RETENTION)
+
+
+def _check_batch(batch: int) -> None:
+    if batch < 1:
+        raise ValueError(f"'batch' must be >= 1, got {batch}")
+
+
+async def delete_clicks_for_link(session: AsyncSession, link_id: uuid.UUID, batch: int) -> int:
+    _check_batch(batch)
+    return await repository.delete_clicks_batch(session, link_id, batch)
+
+
+async def rollup_completed_days(session: AsyncSession, now: datetime) -> int:
+    """Roll completed UTC days (< today) into click_daily; returns rows written.
+
+    1. Days older than the retention cutoff (about to expire) that have no total yet
+       are filled; an existing total there is final and is never overwritten.
+    2. Retained days from the last rolled day (minus RECOMPUTE_DAYS) up to yesterday
+       are recomputed from raw rows: ON CONFLICT DO UPDATE, idempotent.
+    Today is never rolled up (incomplete).
+    """
+    today = now.astimezone(timezone.utc).date()
+    cutoff = retention_cutoff(now)
+    cutoff_day = cutoff.date()
+    rolled = await repository.rollup_fill_missing(session, _EPOCH, cutoff)
+    latest = await repository.latest_rolled_day(session)
+    start_day = cutoff_day if latest is None else max(
+        cutoff_day, latest - timedelta(days=RECOMPUTE_DAYS)
+    )
+    if start_day < today:
+        rolled += await repository.rollup_recompute(
+            session, _midnight(start_day), _midnight(today), cutoff_day
+        )
+    return rolled
+
+
+async def expire_clicks_batch(session: AsyncSession, now: datetime, batch: int) -> int:
+    """Delete up to ``batch`` raw clicks older than the retention cutoff."""
+    _check_batch(batch)
+    return await repository.delete_clicks_before_batch(session, retention_cutoff(now), batch)

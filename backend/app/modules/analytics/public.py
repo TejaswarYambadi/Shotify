@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.modules.analytics import service
 
 
@@ -41,4 +43,52 @@ def shutdown() -> None:
     service.close_lookup()
 
 
-__all__ = ["ClickInput", "record_click", "shutdown", "startup"]
+
+# ---- retention primitives for the admin maintenance job (spec 6.4 / 6.5) ----------
+# R6: each call executes ONE bounded statement and never commits. The caller (the
+# maintenance job) commits after every call, so each batch is its own transaction,
+# and loops until a call returns fewer than ``batch`` rows.
+
+DEFAULT_BATCH = 5000
+
+
+async def delete_clicks_for_link(
+    session: AsyncSession, link_id: uuid.UUID, batch: int = DEFAULT_BATCH
+) -> int:
+    """Delete up to ``batch`` raw clicks of one link (before purging it); returns the count.
+
+    Raises:
+        ValueError: ``batch`` < 1.
+    """
+    return await service.delete_clicks_for_link(session, link_id, batch)
+
+
+async def rollup_completed_days(session: AsyncSession, now: datetime) -> int:
+    """Upsert click_daily for completed UTC days; returns rows written. Idempotent.
+
+    Must run (and commit) before ``expire_clicks_batch`` so no total is ever lost.
+    """
+    return await service.rollup_completed_days(session, now)
+
+
+async def expire_clicks_batch(
+    session: AsyncSession, now: datetime, batch: int = DEFAULT_BATCH
+) -> int:
+    """Delete up to ``batch`` raw clicks older than 365 days (day-aligned, UTC).
+
+    Raises:
+        ValueError: ``batch`` < 1.
+    """
+    return await service.expire_clicks_batch(session, now, batch)
+
+
+__all__ = [
+    "DEFAULT_BATCH",
+    "ClickInput",
+    "delete_clicks_for_link",
+    "expire_clicks_batch",
+    "record_click",
+    "rollup_completed_days",
+    "shutdown",
+    "startup",
+]

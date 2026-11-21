@@ -352,6 +352,20 @@ async def count_operators(session: AsyncSession) -> int:
     return await AuthRepository(session).count_operators()
 
 
+async def count_active_operators(session: AsyncSession) -> int:
+    """Operators who can act right now (status 'active' AND is_operator)."""
+    return await AuthRepository(session).count_active_operators()
+
+
+async def lock_due_user(session: AsyncSession, user_id: uuid.UUID, now: datetime) -> bool:
+    """Row-lock the user if still due for purge (pending >= 30 days); else False.
+
+    The maintenance job calls this at the start of every purge transaction for the
+    user, so a deletion cancelled mid-run stops the purge before its next step.
+    """
+    return await AuthRepository(session).lock_user_pending_since(user_id, now - DELETION_GRACE)
+
+
 async def users_due_for_purge(session: AsyncSession, now: datetime) -> list[uuid.UUID]:
     """Users pending deletion for at least DELETION_GRACE (30 days)."""
     return await AuthRepository(session).users_pending_since(now - DELETION_GRACE)

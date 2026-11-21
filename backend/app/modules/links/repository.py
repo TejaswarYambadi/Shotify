@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from typing import Literal
 
 from sqlalchemy import Row, func, or_, select, text, tuple_, update
+from sqlalchemy import delete as sql_delete
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -277,3 +278,47 @@ async def resolve_code_row(session: AsyncSession, code: str) -> Row | None:
             {"code": code},
         )
     ).one_or_none()
+
+
+# ---- purge (maintenance job, spec 6.4). Execute only; the caller owns the transaction.
+
+
+async def ids_deleted_before(session: AsyncSession, cutoff: datetime) -> list[uuid.UUID]:
+    """Links soft-deleted strictly before ``cutoff`` (uses links_deleted_at_idx)."""
+    rows = await session.execute(
+        select(Link.id).where(Link.deleted_at < cutoff).order_by(Link.deleted_at, Link.id)
+    )
+    return list(rows.scalars())
+
+
+async def ids_of_owner(session: AsyncSession, owner_id: uuid.UUID) -> list[uuid.UUID]:
+    rows = await session.execute(
+        select(Link.id).where(Link.owner_id == owner_id).order_by(Link.id)
+    )
+    return list(rows.scalars())
+
+
+async def lock_for_purge(
+    session: AsyncSession, link_id: uuid.UUID, deleted_before: datetime | None
+) -> str | None:
+    """Row-lock the link (FOR UPDATE) and return its code, or None if it is gone or,
+    with ``deleted_before``, no longer due (e.g. restored since it was selected)."""
+    stmt = select(Link.code).where(Link.id == link_id).with_for_update()
+    if deleted_before is not None:
+        stmt = stmt.where(Link.deleted_at < deleted_before)
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def retire_code(session: AsyncSession, code: str, now: datetime) -> None:
+    """Mark the code retired; an earlier retirement time is kept."""
+    await session.execute(
+        update(ShortCode)
+        .where(ShortCode.code == code)
+        .values(retired_at=func.coalesce(ShortCode.retired_at, now))
+    )
+
+
+async def delete_link_row(session: AsyncSession, link_id: uuid.UUID) -> None:
+    """Hard delete; link_destinations, clicks and click_daily go by ON DELETE CASCADE.
+    The short_codes row stays (no cascade on that FK), so the code is never reissued."""
+    await session.execute(sql_delete(Link).where(Link.id == link_id))

@@ -1,9 +1,10 @@
 """All SQL for admin_audit_log. Writers flush only; the service owns the commit."""
 
 import uuid
+from datetime import datetime
 from typing import Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.admin.models import AdminAuditLog
@@ -46,3 +47,15 @@ async def insert_audit(
         )
     )
     await session.flush()
+
+
+async def delete_audit_before_batch(session: AsyncSession, cutoff: datetime, batch: int) -> int:
+    """Delete up to ``batch`` audit rows created before ``cutoff`` (retention, spec 9.4)."""
+    result = await session.execute(
+        text(
+            "DELETE FROM admin_audit_log WHERE id IN "
+            "(SELECT id FROM admin_audit_log WHERE created_at < :cutoff LIMIT :batch)"
+        ),
+        {"cutoff": cutoff, "batch": batch},
+    )
+    return result.rowcount

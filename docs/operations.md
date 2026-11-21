@@ -119,8 +119,37 @@ full destination history (newest first) for investigations. Read-only; needs no
 
 ### maintenance run
 
-`linkforge maintenance run` is reserved for the scheduled purge/rollup job and is not
-implemented yet (exits 2). Maintenance runs are not audited; they will log to stdout.
+```bash
+linkforge maintenance run
+```
+
+The hourly purge / rollup / retention job (scheduled by the compose `maintenance`
+service). Idempotent: run it again at any time, a crashed run is finished by the next.
+It takes the Postgres advisory lock `hashtext('linkforge_maintenance')` for the whole
+run; if another run holds it, this one does nothing and exits 0 ("skipped"). Steps, in
+order, deleting in batches of 5,000 rows per transaction:
+
+1. **Links deleted more than 30 days ago** (no longer restorable): their clicks are
+   deleted in batches, then one transaction sets `short_codes.retired_at` and deletes
+   the link (destination history and daily totals cascade). The `short_codes` row is
+   kept forever, so the code/alias can **never** be issued again (redirect: 410).
+2. **Accounts pending deletion for 30+ days**: every link purged as in 1, then the
+   user row (sessions cascade). The user is re-checked and row-locked in each
+   transaction, so a deletion cancelled mid-run stops the purge.
+3. **Analytics**: completed UTC days are rolled up into `click_daily`, and only then are
+   raw clicks older than 365 days (day-aligned, UTC) deleted.
+4. **Sessions** past expiry / idle limit and **auth attempts** older than 24 hours.
+5. **Admin audit rows** older than 730 days.
+
+Output: one line on stdout (`maintenance done: links_purged=... failures=0`) and one
+JSON `maintenance_run` log line on stderr with the same counts (never IDs, emails,
+codes or URLs). Exit 0 on success or skip; **exit 3** on an unexpected error or when
+some items failed (`failures>0`; the other items still ran, each failure is logged as
+`maintenance_item_failed` with its step and error type; the next run retries).
+Maintenance runs are not audited (spec 11).
+
+Rollback: purges are permanent by design (retention/privacy); there is no undo other
+than a database restore from backup. To stop the job, stop the `maintenance` service.
 
 ## Rollback notes
 
