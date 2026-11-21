@@ -1,0 +1,1509 @@
+{
+  "coverage": {
+    "criteria": {
+      "advisories": {
+        "assessed_clean": 18,
+        "assessed_flagged": 0,
+        "unassessable": 0
+      },
+      "archived": {
+        "assessed_clean": 14,
+        "assessed_flagged": 0,
+        "unassessable": 4
+      },
+      "binary_artifacts": {
+        "assessed_clean": 6,
+        "assessed_flagged": 0,
+        "unassessable": 12
+      },
+      "code_review": {
+        "assessed_clean": 6,
+        "assessed_flagged": 0,
+        "unassessable": 12
+      },
+      "dangerous_workflow": {
+        "assessed_clean": 6,
+        "assessed_flagged": 0,
+        "unassessable": 12
+      },
+      "deprecated": {
+        "assessed_clean": 18,
+        "assessed_flagged": 0,
+        "unassessable": 0
+      },
+      "downloads": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 18
+      },
+      "install_script": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 18
+      },
+      "provenance": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 18
+      },
+      "publisher_concentration": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 18
+      },
+      "security_policy": {
+        "assessed_clean": 13,
+        "assessed_flagged": 0,
+        "unassessable": 5
+      },
+      "staleness": {
+        "assessed_clean": 14,
+        "assessed_flagged": 0,
+        "unassessable": 4
+      },
+      "token_permissions": {
+        "assessed_clean": 6,
+        "assessed_flagged": 0,
+        "unassessable": 12
+      }
+    },
+    "total_dependencies": 18
+  },
+  "dependencies": [
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "alembic",
+      "non_registry_reason": null,
+      "repo": "github.com/sqlalchemy/alembic",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "Binary-Artifacts scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "code_review": {
+          "detail": "Code-Review scores 0/10",
+          "state": "assessed_clean",
+          "value": 0
+        },
+        "dangerous_workflow": {
+          "detail": "Dangerous-Workflow scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "deprecated": {
+          "detail": "release 1.20.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 21 days ago",
+          "state": "assessed_clean",
+          "value": "2026-10-30T14:10:03Z"
+        },
+        "token_permissions": {
+          "detail": "Token-Permissions scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        }
+      },
+      "version": "1.20.1",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "asyncpg",
+      "non_registry_reason": null,
+      "repo": "github.com/magicstack/asyncpg",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 0.32.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "no security policy found",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "staleness": {
+          "detail": "pushed 43 days ago",
+          "state": "assessed_clean",
+          "value": "2026-10-08T23:28:49Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "0.32.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "fastapi",
+      "non_registry_reason": null,
+      "repo": "github.com/fastapi/fastapi",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 0.165.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 2 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-18T19:14:19Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "0.165.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "httpx",
+      "non_registry_reason": null,
+      "repo": "github.com/encode/httpx",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "deprecated": {
+          "detail": "release 0.28.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        }
+      },
+      "version": "0.28.1",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "import-linter",
+      "non_registry_reason": null,
+      "repo": "github.com/import-linter/import-linter",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "deprecated": {
+          "detail": "release 2.17 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        }
+      },
+      "version": "2.17",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "maxminddb",
+      "non_registry_reason": null,
+      "repo": "github.com/maxmind/MaxMind-DB-Reader-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 3.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "no security policy found",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "staleness": {
+          "detail": "pushed 2 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-18T20:20:32Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "3.3.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "mmdb-writer",
+      "non_registry_reason": null,
+      "repo": "github.com/vimt/MaxMind-DB-Writer-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "deprecated": {
+          "detail": "release 0.2.7 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        }
+      },
+      "version": "0.2.7",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "netaddr",
+      "non_registry_reason": null,
+      "repo": "github.com/netaddr/netaddr",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "deprecated": {
+          "detail": "release 1.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        }
+      },
+      "version": "1.3.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pwdlib",
+      "non_registry_reason": null,
+      "repo": "github.com/frankie567/pwdlib",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "Binary-Artifacts scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "code_review": {
+          "detail": "Code-Review scores 2/10",
+          "state": "assessed_clean",
+          "value": 2
+        },
+        "dangerous_workflow": {
+          "detail": "Dangerous-Workflow scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "deprecated": {
+          "detail": "release 0.4.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "no security policy found",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "staleness": {
+          "detail": "pushed 5 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-15T13:05:37Z"
+        },
+        "token_permissions": {
+          "detail": "Token-Permissions scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        }
+      },
+      "version": "0.4.2",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pydantic-settings",
+      "non_registry_reason": null,
+      "repo": "github.com/pydantic/pydantic-settings",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 2.16.3 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 0 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-20T15:12:46Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "2.16.3",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pytest",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pytest",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "Binary-Artifacts scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "code_review": {
+          "detail": "Code-Review scores 8/10",
+          "state": "assessed_clean",
+          "value": 8
+        },
+        "dangerous_workflow": {
+          "detail": "Dangerous-Workflow scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "deprecated": {
+          "detail": "release 9.2.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 0 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-21T03:02:59Z"
+        },
+        "token_permissions": {
+          "detail": "Token-Permissions scores 9/10",
+          "state": "assessed_clean",
+          "value": 9
+        }
+      },
+      "version": "9.2.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pytest-asyncio",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pytest-asyncio",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 1.5.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "no security policy found",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "staleness": {
+          "detail": "pushed 2 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-18T19:13:29Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "1.5.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": true,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pytest-cov",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pytest-cov",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "Binary-Artifacts scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "code_review": {
+          "detail": "Code-Review scores 3/10",
+          "state": "assessed_clean",
+          "value": 3
+        },
+        "dangerous_workflow": {
+          "detail": "Dangerous-Workflow scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "deprecated": {
+          "detail": "release 7.1.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "could not determine whether a security policy is published",
+          "state": "unassessable",
+          "value": null
+        },
+        "staleness": {
+          "detail": "pushed 33 days ago",
+          "state": "assessed_clean",
+          "value": "2026-10-18T21:45:51Z"
+        },
+        "token_permissions": {
+          "detail": "Token-Permissions scores 0/10",
+          "state": "assessed_clean",
+          "value": 0
+        }
+      },
+      "version": "7.1.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "python-json-logger",
+      "non_registry_reason": null,
+      "repo": "github.com/nhairs/python-json-logger",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 4.2.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 21 days ago",
+          "state": "assessed_clean",
+          "value": "2026-10-31T01:35:09Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "4.2.0",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "sqlalchemy",
+      "non_registry_reason": null,
+      "repo": "github.com/sqlalchemy/sqlalchemy",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "Binary-Artifacts scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "code_review": {
+          "detail": "Code-Review scores 0/10",
+          "state": "assessed_clean",
+          "value": 0
+        },
+        "dangerous_workflow": {
+          "detail": "Dangerous-Workflow scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "deprecated": {
+          "detail": "release 2.1.9 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 1 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-19T21:09:16Z"
+        },
+        "token_permissions": {
+          "detail": "Token-Permissions scores 0/10",
+          "state": "assessed_clean",
+          "value": 0
+        }
+      },
+      "version": "2.1.9",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "typer",
+      "non_registry_reason": null,
+      "repo": "github.com/fastapi/typer",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 0.29.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 2 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-18T11:09:31Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "0.29.2",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "ua-parser",
+      "non_registry_reason": null,
+      "repo": "github.com/ua-parser/uap-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "Binary-Artifacts scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "code_review": {
+          "detail": "Code-Review scores 0/10",
+          "state": "assessed_clean",
+          "value": 0
+        },
+        "dangerous_workflow": {
+          "detail": "Dangerous-Workflow scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        },
+        "deprecated": {
+          "detail": "release 1.0.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "no security policy found",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "staleness": {
+          "detail": "pushed 9 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-11T18:53:26Z"
+        },
+        "token_permissions": {
+          "detail": "Token-Permissions scores 10/10",
+          "state": "assessed_clean",
+          "value": 10
+        }
+      },
+      "version": "1.0.2",
+      "version_source": "latest-release"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "uvicorn",
+      "non_registry_reason": null,
+      "repo": "github.com/Kludex/uvicorn",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "repository is active",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "binary_artifacts": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "code_review": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "dangerous_workflow": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        },
+        "deprecated": {
+          "detail": "release 0.54.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "publishes a security policy",
+          "state": "assessed_clean",
+          "value": true
+        },
+        "staleness": {
+          "detail": "pushed 19 days ago",
+          "state": "assessed_clean",
+          "value": "2026-11-01T07:08:10Z"
+        },
+        "token_permissions": {
+          "detail": "OpenSSF Scorecard has no report for this repository",
+          "state": "unassessable",
+          "value": null
+        }
+      },
+      "version": "0.54.0",
+      "version_source": "latest-release"
+    }
+  ],
+  "ecosystems": {
+    "PyPI": 18
+  },
+  "notes": [
+    "gh is not authenticated. GitHub allows 60 requests/hour unauthenticated against 5000 authenticated, so repository signals may be unassessable.",
+    "18 dependencies are specified as a version range with no lockfile, so their advisories were matched against the current latest release rather than against what this project installs \u2014 commit a lockfile for an exact answer: alembic, asyncpg, fastapi, httpx, import-linter, maxminddb, mmdb-writer, netaddr ...",
+    "Optional tooling detected: none. Not installed, so not used: bundler-audit, cargo-audit, npm, osv-scanner, pip-audit.",
+    "Direct dependencies only. Advisories attach to the package that ships the affected code, so an umbrella package can look clean while its components are not \u2014 rails 5.0.0 reports 0 advisories where actionpack 5.0.0 reports 10. Transitive dependencies were not examined: no lockfile resolves the transitive tree (package-lock.json, uv.lock, or a go 1.17+ go.mod).",
+    "HTTP sources: 50 fetched, 21 served from cache (oldest 0.0h old), 0 refetched as stale, 0 unavailable offline, 7 errors."
+  ],
+  "scan": {
+    "commit": null,
+    "manifests": [
+      "pyproject.toml"
+    ],
+    "path": "/p",
+    "scanned_at": "2026-11-21T03:04:43+00:00",
+    "subject": "p"
+  },
+  "target": "/p",
+  "transitive": {
+    "checked": 0,
+    "examined": false,
+    "excluded_direct": 0,
+    "flagged": [],
+    "lockfile_entries": 0,
+    "reason": "no lockfile resolves the transitive tree (package-lock.json, uv.lock, or a go 1.17+ go.mod)",
+    "sources": [],
+    "total": 0,
+    "unverifiable": []
+  }
+}

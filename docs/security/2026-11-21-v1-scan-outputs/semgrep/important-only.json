@@ -1,0 +1,91 @@
+{
+  "tool": "semgrep 1.184.0 (semgrep/semgrep:1.184.0, --oss-only --metrics=off, no login)",
+  "prefilter": "--severity WARNING --severity ERROR",
+  "postfilter": "category=security, confidence in {MEDIUM,HIGH}, impact in {MEDIUM,HIGH}",
+  "prefiltered_total": 7,
+  "important_only_total": 1,
+  "important_only": [
+    {
+      "ruleset": "p/dockerfile",
+      "rule": "dockerfile.security.missing-user.missing-user",
+      "path": "backend/Dockerfile",
+      "line": 9,
+      "severity": "ERROR",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "MEDIUM"
+    }
+  ],
+  "prefiltered_all": [
+    {
+      "ruleset": "p/dockerfile",
+      "rule": "dockerfile.security.missing-user.missing-user",
+      "path": "backend/Dockerfile",
+      "line": 9,
+      "severity": "ERROR",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "MEDIUM"
+    },
+    {
+      "ruleset": "p/nginx",
+      "rule": "generic.nginx.security.request-host-used.request-host-used",
+      "path": "infra/nginx/nginx.conf",
+      "line": 52,
+      "severity": "WARNING",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "LOW"
+    },
+    {
+      "ruleset": "p/python",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "backend/app/modules/analytics/repository.py",
+      "line": 59,
+      "severity": "ERROR",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "LOW"
+    },
+    {
+      "ruleset": "p/python",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "backend/app/modules/analytics/repository.py",
+      "line": 97,
+      "severity": "ERROR",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "LOW"
+    },
+    {
+      "ruleset": "p/python",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "backend/app/modules/analytics/repository.py",
+      "line": 207,
+      "severity": "ERROR",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "LOW"
+    },
+    {
+      "ruleset": "p/python",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "backend/app/modules/analytics/repository.py",
+      "line": 224,
+      "severity": "ERROR",
+      "category": "security",
+      "confidence": "MEDIUM",
+      "impact": "LOW"
+    },
+    {
+      "ruleset": "p/security-audit",
+      "rule": "python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected",
+      "path": "backend/scripts/fetch_geoip.py",
+      "line": 41,
+      "severity": "WARNING",
+      "category": "security",
+      "confidence": "LOW",
+      "impact": "LOW"
+    }
+  ]
+}

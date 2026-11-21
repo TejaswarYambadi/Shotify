@@ -1,0 +1,220 @@
+# insecure-defaults manual sweep  (plugin 2.0.3 corpus; HEAD 5438883)
+# scope: backend/ (excl. backend/tests), infra/, compose.yml, compose.dev.yml, scripts/  files=70
+
+## [debug-features] (seed) hits=0 :: (DEBUG|debug|DEVELOPMENT|TRACE)[A-Za-z_]*[[:space:]]*[:=][[:space:]]*(True|true|1)
+
+## [debug-features] (seed) hits=0 :: (getenv|environ\.get|process\.env).{0,40}(DEBUG|VERBOSE).{0,40}(or|\|\|)[[:space:]]*(True|true|['"]1['"])
+
+## [debug-features] (seed) hits=0 :: (getenv|environ\.get|getOrDefault)\([^)]*,[[:space:]]*['"]?(true|1|on|yes|enabled)['"]?[[:space:]]*\)
+
+## [debug-features] (seed) hits=0 :: (introspection|playground|graphiql|swagger|actuator|pprof|expvar)[[:space:]]*[:=][[:space:]]*(True|true|1)
+
+## [debug-features] (seed) hits=4 :: (traceback\.format_exc|format_exc|printStackTrace|getStackTrace|exc_info)
+backend/app/core/health.py:28:        logger.warning("readiness check failed", exc_info=True)
+backend/app/core/middleware.py:71:            logger.error("unhandled exception", exc_info=True)
+backend/app/modules/admin/maintenance.py:96:        logger.warning("maintenance_unlock_failed", exc_info=True)
+backend/app/modules/admin/maintenance.py:124:        # Type + SQLSTATE only, no exc_info: driver messages can carry Postgres DETAIL
+
+## [debug-features] (seed) hits=0 :: ['"][^'"]*['"][[:space:]]*\+[[:space:]]*[A-Za-z_][A-Za-z0-9_]*\.getMessage\(\)
+
+## [debug-features] (seed) hits=0 :: (show_exceptions|PROPAGATE_EXCEPTIONS|display_errors|full_stack)
+
+## [default-credentials] (seed) hits=0 :: (password|passwd|pwd|secret|token)[[:space:]]*[:=][[:space:]]*['"][^'"]{4,}['"]
+
+## [default-credentials] (seed) hits=0 :: (api[_-]?key|access[_-]?key|client[_-]?secret)[[:space:]]*[:=][[:space:]]*['"][^'"]+['"]
+
+## [default-credentials] (seed) hits=0 :: (admin|root|guest|test)[[:space:]]*[:=][[:space:]]*['"](admin|root|password|changeme|guest|test|123)
+
+## [default-credentials] (seed) hits=0 :: (username|user|login|uid|account)[[:space:]]*[:=][[:space:]]*['"](admin|administrator|root|sa|guest|test|demo)['"]
+
+## [default-credentials] (seed) hits=0 :: (hash_password|make_password|set_password|hashpw|generate_password_hash)\([^)]*['"][^'"]{3,}['"]
+
+## [default-credentials] (seed) hits=2 :: (postgres(ql)?|mysql|mariadb|mongodb|redis|amqp|mssql)(\+[a-z]+)?://[^:@[:space:]]+:[^@[:space:]]+@
+backend/app/core/config.py:9:DEV_DATABASE_URL = "postgresql+asyncpg://linkforge:linkforge@localhost:5432/linkforge"
+compose.yml:9:  DATABASE_URL: postgresql+asyncpg://linkforge:${POSTGRES_PASSWORD:-linkforge}@postgres:5432/linkforge
+
+## [fail-open-security] (seed) hits=0 :: (AUTH|AUTHENTICATION|AUTHZ|REQUIRE_AUTH|LOGIN_REQUIRED|VERIFY|TLS_VERIFY|SSL_VERIFY|CSRF|SIGNATURE_CHECK)[A-Z_]*[[:space:]]*[:=][[:space:]]*(False|false|0|['"](false|0|no|off)['"])
+
+## [fail-open-security] (seed) hits=0 :: (verify|check_hostname|validate)[[:space:]]*=[[:space:]]*(False|false)
+
+## [fail-open-security] (seed) hits=0 :: (getenv|environ\.get|process\.env)[^)]*\)[[:space:]]*(or|\|\|)[[:space:]]*(False|false|['"](false|0|off|no)['"])
+
+## [fail-open-security] (seed) hits=0 :: (getenv|environ\.get|getOrDefault|get_config|get_setting)\([^)]*,[[:space:]]*['"]?(false|0|no|off|none|disabled)['"]?[[:space:]]*\)
+
+## [fail-open-security] (seed) hits=0 :: InsecureSkipVerify[[:space:]]*:[[:space:]]*true
+
+## [fallback-secrets] (seed) hits=1 :: (getenv|environ\.get|get_config|get_setting|getOrDefault|GetString|LookupEnv)\([^)]*,[[:space:]]*['"]
+backend/app/core/config.py:93:    return os.environ.get(ENV_FILE_VAR, ".env") or None
+
+## [fallback-secrets] (seed) hits=0 :: (getenv|environ\.get|os\.environ\.get)\([^)]*\)[[:space:]]*(or|\|\|)[[:space:]]*['"]
+
+## [fallback-secrets] (seed) hits=0 :: process\.env\.[A-Za-z_][A-Za-z0-9_]*[[:space:]]*(\|\||\?\?)[[:space:]]*['"]
+
+## [fallback-secrets] (seed) hits=0 :: ENV\.fetch\([^)]*,[[:space:]]*['"]
+
+## [fallback-secrets] (seed) hits=3 :: (SECRET|SECRET_KEY|JWT_SECRET|SESSION_KEY|SIGNING_KEY|TOKEN|SALT|PEPPER)[[:space:]]*[:=]
+backend/app/core/config.py:21:    SECRET_KEY: str = Field(repr=False)  # required, no default: startup fails when missing
+compose.dev.yml:28:      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+compose.yml:10:  SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+
+## [permissive-access] (seed) hits=0 :: (cors|CORS|Access-Control-Allow-Origin|allow_origins|allowedOrigins).{0,80}['"]?\*
+
+## [permissive-access] (seed) hits=0 :: (^|[^0-9.])0o?(777|776|766|707|666|000)([^0-9]|$)
+
+## [permissive-access] (seed) hits=0 :: (chmod|umask|os\.chmod|os\.open|mkdir|mkstemp|FileMode|Chmod).{0,60}[0-7]{3}
+
+## [permissive-access] (seed) hits=0 :: (ACL|acl|canned_acl|predefined_acl)[[:space:]]*[:=][[:space:]]*['"]?(public-read|public-read-write|authenticated-read)
+
+## [permissive-access] (seed) hits=0 :: (allUsers|AllUsers|AuthenticatedUsers|0\.0\.0\.0/0|::/0)
+
+## [permissive-access] (seed) hits=1 :: (0\.0\.0\.0|::)[:'"]
+backend/Dockerfile:9:CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--reload"]
+
+## [permissive-access] (seed) hits=0 :: (AllowAny|IsAuthenticatedOrReadOnly|permitAll|anonymous[[:space:]]*=[[:space:]]*true|privileged[[:space:]]*:[[:space:]]*true|runAsUser[[:space:]]*:[[:space:]]*0)
+
+## [weak-crypto] (seed) hits=0 :: (md5|sha1|MD5|SHA1)[[:space:]]*\(
+
+## [weak-crypto] (seed) hits=0 :: (^|[^A-Za-z])(DESede|DES|RC2|RC4|Blowfish|ECB|PKCS1v15)([^A-Za-z]|$)
+
+## [weak-crypto] (seed) hits=0 :: (algorithm|alg|cipher|mode)[[:space:]]*[:=][[:space:]]*['"](md5|sha1|none|HS256|DES|RC4|ECB)
+
+## [weak-crypto] (seed) hits=0 :: (createHmac|createHash|createCipher|createCipheriv|getInstance|MessageDigest|hmac\.new|HMAC|Signature)[^)]{0,40}['"](md5|sha1|MD5|SHA1|DES|RC4)
+
+## [weak-crypto] (seed) hits=0 :: ['"](md5|sha1|des|rc4|des-ede3-cbc|aes-[0-9]+-ecb)['"]
+
+## [weak-crypto] (seed) hits=0 :: (token|secret|key|password|passwd|salt|nonce|otp|session|csrf)[A-Za-z_]*[[:space:]]*[:=][[:space:]]*[^=]{0,60}(random\.|Math\.random|mt_rand|rand\()
+
+## [weak-crypto] (seed) hits=0 :: (random\.|Math\.random|mt_rand|rand\()[^;]{0,80}(token|secret|key|password|salt|nonce|otp|session|csrf)
+
+## [fallback-secrets] (derived) hits=16 :: :-[^}]+\}
+compose.dev.yml:10:      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+compose.yml:8:  ENV: ${ENV:-dev}   # local http stack stays "dev"; production sets ENV=prod (README)
+compose.yml:9:  DATABASE_URL: postgresql+asyncpg://linkforge:${POSTGRES_PASSWORD:-linkforge}@postgres:5432/linkforge
+compose.yml:11:  ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8080}
+compose.yml:12:  PUBLIC_HOST: ${PUBLIC_HOST:-localhost:8080}
+compose.yml:13:  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+compose.yml:15:  GEOIP_DB_PATH: ${GEOIP_DB_PATH:-data/dbip-country-lite.mmdb}
+compose.yml:16:  UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+compose.yml:18:  REGISTER_PER_IP_LIMIT: ${REGISTER_PER_IP_LIMIT:-10}
+compose.yml:25:      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-linkforge}
+compose.yml:40:    image: linkforge-api:${LINKFORGE_TAG:-local}
+compose.yml:50:    image: linkforge-api:${LINKFORGE_TAG:-local}
+compose.yml:62:    image: linkforge-api:${LINKFORGE_TAG:-local}
+compose.yml:78:      - "127.0.0.1:${NGINX_HOST_PORT:-8080}:8080"
+scripts/smoke.sh:11:PORT="${NGINX_HOST_PORT:-$(sed -n 's/^NGINX_HOST_PORT=//p' .env 2>/dev/null | tail -n1)}"
+scripts/smoke.sh:12:PORT="${PORT:-8080}"
+
+## [fallback-secrets] (derived) hits=2 :: (SECRET_KEY|DATABASE_URL|PASSWORD)[A-Z_]*:[[:space:]]*str[[:space:]]*=
+backend/app/core/config.py:20:    DATABASE_URL: str = Field(DEV_DATABASE_URL, repr=False)
+backend/app/core/config.py:21:    SECRET_KEY: str = Field(repr=False)  # required, no default: startup fails when missing
+
+## [default-credentials] (derived) hits=5 :: POSTGRES_(PASSWORD|USER)
+compose.dev.yml:6:      POSTGRES_USER: linkforge
+compose.dev.yml:7:      POSTGRES_PASSWORD: linkforge   # dev-only credential
+compose.yml:9:  DATABASE_URL: postgresql+asyncpg://linkforge:${POSTGRES_PASSWORD:-linkforge}@postgres:5432/linkforge
+compose.yml:24:      POSTGRES_USER: linkforge
+compose.yml:25:      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-linkforge}
+
+## [debug-features] (derived) hits=8 :: (docs_url|redoc_url|openapi_url|echo=True|--reload|hide_parameters|server_tokens|autoindex|access_log|LOG_LEVEL|log_level)
+backend/Dockerfile:9:CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--reload"]
+backend/app/core/db.py:21:    hide_parameters=True in every ENV: SQLAlchemy error text otherwise embeds bound
+backend/app/core/db.py:32:        hide_parameters=True,
+backend/app/main.py:39:        docs_url="/api/docs" if dev else None,  # docs in dev only (spec 8)
+backend/app/main.py:40:        openapi_url="/api/openapi.json" if dev else None,
+backend/app/main.py:41:        redoc_url=None,
+infra/nginx/nginx.conf:15:    server_tokens off;
+infra/nginx/nginx.conf:20:    access_log /dev/stdout privacy;
+
+## [fail-open-security] (derived) hits=12 :: (COOKIE_SECURE|secure=|httponly|samesite|ENV[[:space:]]*:[[:space:]]*Literal|ENV:-|ENV=)
+backend/app/core/config.py:17:    ENV: Literal["dev", "test", "prod"] = "dev"
+backend/app/core/config.py:24:    COOKIE_SECURE: bool = False
+backend/app/core/config.py:80:                raise ValueError("DATABASE_URL must be set to real credentials when ENV=prod")
+backend/app/core/config.py:81:            if not self.COOKIE_SECURE:
+backend/app/core/config.py:82:                raise ValueError("COOKIE_SECURE must be true when ENV=prod")
+backend/app/modules/auth/router.py:45:        "httponly": True,
+backend/app/modules/auth/router.py:46:        "samesite": "lax",
+backend/app/modules/auth/router.py:47:        "secure": get_settings().COOKIE_SECURE,
+backend/app/modules/links/service.py:69:    short_url uses https only when COOKIE_SECURE is on (i.e. served behind TLS),
+backend/app/modules/links/service.py:73:    scheme = "https" if s.COOKIE_SECURE else "http"
+compose.yml:8:  ENV: ${ENV:-dev}   # local http stack stays "dev"; production sets ENV=prod (README)
+compose.yml:13:  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+
+## [fail-open-security] (derived) hits=12 :: (except[[:space:]]+Exception|except:|pass$|return True)
+backend/alembic/versions/0001_baseline.py:14:    pass
+backend/alembic/versions/0001_baseline.py:18:    pass
+backend/app/cli.py:43:    except Exception as exc:
+backend/app/core/health.py:27:    except Exception:  # any DB failure or timeout means not ready
+backend/app/core/logging.py:21:        return True
+backend/app/core/middleware.py:70:        except Exception:  # the 500 handler: log the traceback, return a generic body
+backend/app/modules/admin/cli.py:66:    except Exception as exc:
+backend/app/modules/admin/maintenance.py:93:    except Exception:
+backend/app/modules/admin/maintenance.py:122:    except Exception as exc:
+backend/app/modules/analytics/service.py:96:    except Exception as e:  # analytics must never break redirects (spec 6.1)
+backend/app/modules/auth/service.py:258:    except Exception:
+backend/app/modules/links/public.py:189:    return True
+
+## [permissive-access] (derived) hits=29 :: (ports:|"[0-9]+:[0-9]+"|listen[[:space:]]|proxy-headers|forwarded-allow-ips|--host|ALLOWED_ORIGIN|allow_)
+backend/.importlinter:28:allow_indirect_imports = True
+backend/.importlinter:37:allow_indirect_imports = True
+backend/.importlinter:52:allow_indirect_imports = True
+backend/.importlinter:68:allow_indirect_imports = True
+backend/.importlinter:84:allow_indirect_imports = True
+backend/.importlinter:100:allow_indirect_imports = True
+backend/.importlinter:114:allow_indirect_imports = True
+backend/.importlinter:136:allow_indirect_imports = True
+backend/Dockerfile:9:CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--reload"]
+backend/Dockerfile:35:# Shell form of exec: expands UVICORN_WORKERS. --no-proxy-headers explicitly (uvicorn
+backend/Dockerfile:38:CMD ["sh", "-c", "exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS} --no-access-log --no-proxy-headers"]
+backend/app/core/config.py:22:    ALLOWED_ORIGIN: str = "http://localhost:8080"
+backend/app/core/middleware.py:91:    """CSRF defence: state-changing /api/ requests must carry Origin == ALLOWED_ORIGIN."""
+backend/app/main.py:45:    app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.ALLOWED_ORIGIN)
+backend/app/modules/auth/dependencies.py:25:async def context_allow_pending(
+backend/app/modules/auth/dependencies.py:33:    ctx: AuthContext = Depends(context_allow_pending),
+backend/app/modules/auth/dependencies.py:44:async def require_user_allow_pending(
+backend/app/modules/auth/dependencies.py:45:    ctx: AuthContext = Depends(context_allow_pending),
+backend/app/modules/auth/public.py:11:from app.modules.auth.dependencies import require_user, require_user_allow_pending
+backend/app/modules/auth/public.py:39:    "require_user_allow_pending",
+backend/app/modules/auth/router.py:12:from app.modules.auth.dependencies import context_active, context_allow_pending
+backend/app/modules/auth/router.py:98:async def me(ctx: AuthContext = Depends(context_allow_pending)) -> MeOut:
+backend/app/modules/auth/router.py:135:    ctx: AuthContext = Depends(context_allow_pending),
+compose.dev.yml:9:    ports:
+compose.dev.yml:29:    ports:
+compose.yml:11:  ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8080}
+compose.yml:77:    ports:
+infra/nginx/nginx.conf:23:        listen 8080;
+scripts/smoke.sh:10:# and set ALLOWED_ORIGIN / PUBLIC_HOST in .env to match).
+
+## [permissive-access] (derived) hits=23 :: (USER[[:space:]]|chown|user:)
+backend/Dockerfile:30:USER app
+backend/app/modules/admin/cli.py:147:    """Suspend a user: sessions are revoked and all their links answer 410."""
+backend/app/modules/analytics/router.py:24:    user: CurrentUser = Depends(require_user),
+backend/app/modules/analytics/router.py:39:    user: CurrentUser = Depends(require_user),
+backend/app/modules/auth/repository.py:52:    user: User
+backend/app/modules/auth/service.py:55:    user: CurrentUser
+backend/app/modules/auth/service.py:72:def _context(user: User, token_hash: bytes) -> AuthContext:
+backend/app/modules/links/router.py:26:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:38:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:50:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:59:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:69:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:78:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:87:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/router.py:96:    user: CurrentUser = Depends(require_user),
+backend/app/modules/links/service.py:93:    session: AsyncSession, user: CurrentUser, data: CreateLinkIn
+backend/app/modules/links/service.py:150:async def get_link(session: AsyncSession, user: CurrentUser, raw_id: str) -> LinkOut:
+backend/app/modules/links/service.py:183:    user: CurrentUser,
+backend/app/modules/links/service.py:217:    session: AsyncSession, user: CurrentUser, alias: str
+backend/app/modules/links/service.py:232:    session: AsyncSession, user: CurrentUser, raw_id: str, data: UpdateLinkIn
+backend/app/modules/links/service.py:285:    session: AsyncSession, user: CurrentUser, raw_id: str
+backend/app/modules/links/service.py:302:async def delete_link(session: AsyncSession, user: CurrentUser, raw_id: str) -> None:
+backend/app/modules/links/service.py:313:    session: AsyncSession, user: CurrentUser, raw_id: str
+
+## [weak-crypto] (derived) hits=8 :: (hashlib\.|hmac\.|secrets\.|random\.|argon2|PasswordHasher|token_urlsafe|compare_digest)
+backend/app/core/security.py:13:    return secrets.token_urlsafe(32)
+backend/app/core/security.py:17:    return hashlib.sha256(s.encode("utf-8")).digest()
+backend/app/core/security.py:23:    return hmac.new(key, ip.encode("utf-8"), hashlib.sha256).digest()
+backend/app/modules/admin/service.py:151:    temp = "".join(secrets.choice(_PASSWORD_ALPHABET) for _ in range(TEMP_PASSWORD_LENGTH))
+backend/app/modules/auth/passwords.py:6:from pwdlib.hashers.argon2 import Argon2Hasher
+backend/app/modules/auth/service.py:30:# Longer than any real token (token_urlsafe(32) is 43 chars); bounds hashing input.
+backend/app/modules/links/codes.py:11:    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+backend/pyproject.toml:17:    "pwdlib[argon2]>=0.2.1,<0.4",

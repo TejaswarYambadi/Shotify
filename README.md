@@ -103,6 +103,9 @@ See `docs/operations.md` for all admin commands.
   `compose.yml` pastes `POSTGRES_PASSWORD` verbatim into `DATABASE_URL`, so use only URL-safe
   characters (`A-Z a-z 0-9 - . _ ~`, e.g. `openssl rand -hex 32`) or percent-encode it in the URL;
   `@ : / ? # %` would otherwise break the connection string.
+- Connect the app as a **non-superuser** role that owns only the `linkforge` database/schema
+  (spec 9.5). The compose stacks connect as `POSTGRES_USER`, which the postgres image creates as
+  a superuser; that is acceptable only for local use. See `docs/security/2026-11-21-v1-review.md`.
 - Keep the API port unpublished: the app trusts `X-Real-IP`, which only nginx may set.
 - nginx error logs are limited to `crit` so client IPs stay out of logs (a `crit` line may still
   include one; see the comment in `nginx.conf`).

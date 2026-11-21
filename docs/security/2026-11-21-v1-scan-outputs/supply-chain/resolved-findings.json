@@ -1,0 +1,4478 @@
+{
+  "coverage": {
+    "criteria": {
+      "advisories": {
+        "assessed_clean": 55,
+        "assessed_flagged": 1,
+        "unassessable": 0
+      },
+      "archived": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "binary_artifacts": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "code_review": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "dangerous_workflow": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "deprecated": {
+        "assessed_clean": 56,
+        "assessed_flagged": 0,
+        "unassessable": 0
+      },
+      "downloads": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "install_script": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "provenance": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "publisher_concentration": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "security_policy": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "staleness": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      },
+      "token_permissions": {
+        "assessed_clean": 0,
+        "assessed_flagged": 0,
+        "unassessable": 56
+      }
+    },
+    "total_dependencies": 56
+  },
+  "dependencies": [
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "alembic",
+      "non_registry_reason": null,
+      "repo": "github.com/sqlalchemy/alembic",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        },
+        "deprecated": {
+          "detail": "release 1.20.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/alembic"
+        }
+      },
+      "version": "1.20.1",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "annotated-doc",
+      "non_registry_reason": null,
+      "repo": "github.com/fastapi/annotated-doc",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        },
+        "deprecated": {
+          "detail": "release 0.0.7 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/annotated-doc"
+        }
+      },
+      "version": "0.0.7",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "annotated-types",
+      "non_registry_reason": null,
+      "repo": "github.com/annotated-types/annotated-types",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        },
+        "deprecated": {
+          "detail": "release 0.8.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/annotated-types/annotated-types"
+        }
+      },
+      "version": "0.8.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "anyio",
+      "non_registry_reason": null,
+      "repo": "github.com/agronholm/anyio",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        },
+        "deprecated": {
+          "detail": "release 4.16.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/agronholm/anyio"
+        }
+      },
+      "version": "4.16.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "argon2-cffi",
+      "non_registry_reason": null,
+      "repo": "github.com/hynek/argon2-cffi",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        },
+        "deprecated": {
+          "detail": "release 25.1.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi"
+        }
+      },
+      "version": "25.1.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "argon2-cffi-bindings",
+      "non_registry_reason": null,
+      "repo": "github.com/hynek/argon2-cffi-bindings",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        },
+        "deprecated": {
+          "detail": "release 26.2.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/hynek/argon2-cffi-bindings"
+        }
+      },
+      "version": "26.2.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "asyncpg",
+      "non_registry_reason": null,
+      "repo": "github.com/magicstack/asyncpg",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        },
+        "deprecated": {
+          "detail": "release 0.32.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/asyncpg"
+        }
+      },
+      "version": "0.32.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "certifi",
+      "non_registry_reason": null,
+      "repo": "github.com/certifi/python-certifi",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        },
+        "deprecated": {
+          "detail": "release 2026.11.20 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/certifi/python-certifi"
+        }
+      },
+      "version": "2026.11.20",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "cffi",
+      "non_registry_reason": null,
+      "repo": "github.com/python-cffi/cffi",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        },
+        "deprecated": {
+          "detail": "release 2.1.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-cffi/cffi"
+        }
+      },
+      "version": "2.1.1",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "click",
+      "non_registry_reason": null,
+      "repo": "github.com/pallets/click",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        },
+        "deprecated": {
+          "detail": "release 8.5.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/click"
+        }
+      },
+      "version": "8.5.1",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "coverage",
+      "non_registry_reason": null,
+      "repo": "github.com/coveragepy/coveragepy",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        },
+        "deprecated": {
+          "detail": "release 7.17.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/coveragepy/coveragepy"
+        }
+      },
+      "version": "7.17.4",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "fastapi",
+      "non_registry_reason": null,
+      "repo": "github.com/fastapi/fastapi",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        },
+        "deprecated": {
+          "detail": "release 0.165.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/fastapi"
+        }
+      },
+      "version": "0.165.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "greenlet",
+      "non_registry_reason": null,
+      "repo": "github.com/python-greenlet/greenlet",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        },
+        "deprecated": {
+          "detail": "release 3.5.6 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-greenlet/greenlet"
+        }
+      },
+      "version": "3.5.6",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "grimp",
+      "non_registry_reason": null,
+      "repo": "github.com/python-grimp/grimp",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        },
+        "deprecated": {
+          "detail": "release 3.20 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-grimp/grimp"
+        }
+      },
+      "version": "3.20",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "h11",
+      "non_registry_reason": null,
+      "repo": "github.com/python-hyper/h11",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        },
+        "deprecated": {
+          "detail": "release 0.16.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-hyper/h11"
+        }
+      },
+      "version": "0.16.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "httpcore",
+      "non_registry_reason": null,
+      "repo": "github.com/encode/httpcore",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        },
+        "deprecated": {
+          "detail": "release 1.0.9 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpcore"
+        }
+      },
+      "version": "1.0.9",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "httptools",
+      "non_registry_reason": null,
+      "repo": "github.com/MagicStack/httptools",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        },
+        "deprecated": {
+          "detail": "release 0.9.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/MagicStack/httptools"
+        }
+      },
+      "version": "0.9.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "httpx",
+      "non_registry_reason": null,
+      "repo": "github.com/encode/httpx",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "deprecated": {
+          "detail": "release 0.28.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/encode/httpx"
+        }
+      },
+      "version": "0.28.1",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "idna",
+      "non_registry_reason": null,
+      "repo": "github.com/kjd/idna",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        },
+        "deprecated": {
+          "detail": "release 3.20 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/kjd/idna"
+        }
+      },
+      "version": "3.20",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "import-linter",
+      "non_registry_reason": null,
+      "repo": "github.com/import-linter/import-linter",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "deprecated": {
+          "detail": "release 2.17 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/import-linter/import-linter"
+        }
+      },
+      "version": "2.17",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "iniconfig",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/iniconfig",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        },
+        "deprecated": {
+          "detail": "release 2.3.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/iniconfig"
+        }
+      },
+      "version": "2.3.1",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "mako",
+      "non_registry_reason": null,
+      "repo": "github.com/sqlalchemy/mako",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        },
+        "deprecated": {
+          "detail": "release 1.4.3 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/mako"
+        }
+      },
+      "version": "1.4.3",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "markdown-it-py",
+      "non_registry_reason": null,
+      "repo": "github.com/executablebooks/markdown-it-py",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        },
+        "deprecated": {
+          "detail": "release 4.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/markdown-it-py"
+        }
+      },
+      "version": "4.3.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "markupsafe",
+      "non_registry_reason": null,
+      "repo": "github.com/pallets/markupsafe",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        },
+        "deprecated": {
+          "detail": "release 3.0.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pallets/markupsafe"
+        }
+      },
+      "version": "3.0.4",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "maxminddb",
+      "non_registry_reason": null,
+      "repo": "github.com/maxmind/MaxMind-DB-Reader-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        },
+        "deprecated": {
+          "detail": "release 3.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/maxmind/MaxMind-DB-Reader-python"
+        }
+      },
+      "version": "3.3.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "mdurl",
+      "non_registry_reason": null,
+      "repo": "github.com/executablebooks/mdurl",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        },
+        "deprecated": {
+          "detail": "release 0.1.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/executablebooks/mdurl"
+        }
+      },
+      "version": "0.1.2",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "mmdb-writer",
+      "non_registry_reason": null,
+      "repo": "github.com/vimt/MaxMind-DB-Writer-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "deprecated": {
+          "detail": "release 0.2.7 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/vimt/MaxMind-DB-Writer-python"
+        }
+      },
+      "version": "0.2.7",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "netaddr",
+      "non_registry_reason": null,
+      "repo": "github.com/netaddr/netaddr",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "deprecated": {
+          "detail": "release 1.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/netaddr/netaddr"
+        }
+      },
+      "version": "1.3.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "opentelemetry-api",
+      "non_registry_reason": null,
+      "repo": "github.com/open-telemetry/opentelemetry-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        },
+        "deprecated": {
+          "detail": "release 1.45.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/open-telemetry/opentelemetry-python"
+        }
+      },
+      "version": "1.45.2",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "packaging",
+      "non_registry_reason": null,
+      "repo": "github.com/pypa/packaging",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        },
+        "deprecated": {
+          "detail": "release 26.3 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pypa/packaging"
+        }
+      },
+      "version": "26.3",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pluggy",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pluggy",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        },
+        "deprecated": {
+          "detail": "release 1.7.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pluggy"
+        }
+      },
+      "version": "1.7.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pwdlib",
+      "non_registry_reason": null,
+      "repo": "github.com/frankie567/pwdlib",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        },
+        "deprecated": {
+          "detail": "release 0.3.1 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/frankie567/pwdlib"
+        }
+      },
+      "version": "0.3.1",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pycparser",
+      "non_registry_reason": null,
+      "repo": "github.com/eliben/pycparser",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        },
+        "deprecated": {
+          "detail": "release 3.12 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/eliben/pycparser"
+        }
+      },
+      "version": "3.12",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pydantic",
+      "non_registry_reason": null,
+      "repo": "github.com/pydantic/pydantic",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "deprecated": {
+          "detail": "release 2.14.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        }
+      },
+      "version": "2.14.4",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pydantic-core",
+      "non_registry_reason": null,
+      "repo": "github.com/pydantic/pydantic",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "deprecated": {
+          "detail": "release 2.50.5 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic"
+        }
+      },
+      "version": "2.50.5",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pydantic-settings",
+      "non_registry_reason": null,
+      "repo": "github.com/pydantic/pydantic-settings",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        },
+        "deprecated": {
+          "detail": "release 2.16.3 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/pydantic-settings"
+        }
+      },
+      "version": "2.16.3",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pygments",
+      "non_registry_reason": null,
+      "repo": "github.com/pygments/pygments",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        },
+        "deprecated": {
+          "detail": "release 2.21.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pygments/pygments"
+        }
+      },
+      "version": "2.21.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [
+        "advisories"
+      ],
+      "name": "pytest",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pytest",
+      "signals": {
+        "advisories": {
+          "detail": "2 advisories affect the pinned 8.4.2",
+          "state": "assessed_flagged",
+          "value": [
+            "GHSA-6w46-j5rx-g56g",
+            "PYSEC-2026-1845"
+          ]
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        },
+        "deprecated": {
+          "detail": "release 8.4.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest"
+        }
+      },
+      "version": "8.4.2",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pytest-asyncio",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pytest-asyncio",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        },
+        "deprecated": {
+          "detail": "release 1.5.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-asyncio"
+        }
+      },
+      "version": "1.5.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pytest-cov",
+      "non_registry_reason": null,
+      "repo": "github.com/pytest-dev/pytest-cov",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        },
+        "deprecated": {
+          "detail": "release 7.1.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pytest-dev/pytest-cov"
+        }
+      },
+      "version": "7.1.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "python-dotenv",
+      "non_registry_reason": null,
+      "repo": "github.com/theskumar/python-dotenv",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        },
+        "deprecated": {
+          "detail": "release 1.2.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/theskumar/python-dotenv"
+        }
+      },
+      "version": "1.2.4",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "python-json-logger",
+      "non_registry_reason": null,
+      "repo": "github.com/nhairs/python-json-logger",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        },
+        "deprecated": {
+          "detail": "release 3.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/nhairs/python-json-logger"
+        }
+      },
+      "version": "3.3.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "pyyaml",
+      "non_registry_reason": null,
+      "repo": "github.com/yaml/pyyaml",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        },
+        "deprecated": {
+          "detail": "release 6.0.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/yaml/pyyaml"
+        }
+      },
+      "version": "6.0.4",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "rich",
+      "non_registry_reason": null,
+      "repo": "github.com/Textualize/rich",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        },
+        "deprecated": {
+          "detail": "release 15.0.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Textualize/rich"
+        }
+      },
+      "version": "15.0.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "shellingham",
+      "non_registry_reason": null,
+      "repo": "github.com/sarugaku/shellingham",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        },
+        "deprecated": {
+          "detail": "release 1.5.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sarugaku/shellingham"
+        }
+      },
+      "version": "1.5.4",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "sqlalchemy",
+      "non_registry_reason": null,
+      "repo": "github.com/sqlalchemy/sqlalchemy",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        },
+        "deprecated": {
+          "detail": "release 2.1.9 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/sqlalchemy/sqlalchemy"
+        }
+      },
+      "version": "2.1.9",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "starlette",
+      "non_registry_reason": null,
+      "repo": "github.com/Kludex/starlette",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        },
+        "deprecated": {
+          "detail": "release 1.10.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/starlette"
+        }
+      },
+      "version": "1.10.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "typer",
+      "non_registry_reason": null,
+      "repo": "github.com/fastapi/typer",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        },
+        "deprecated": {
+          "detail": "release 0.29.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/fastapi/typer"
+        }
+      },
+      "version": "0.29.2",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "typing-extensions",
+      "non_registry_reason": null,
+      "repo": "github.com/python/typing_extensions",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        },
+        "deprecated": {
+          "detail": "release 4.16.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python/typing_extensions"
+        }
+      },
+      "version": "4.16.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "typing-inspection",
+      "non_registry_reason": null,
+      "repo": "github.com/pydantic/typing-inspection",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        },
+        "deprecated": {
+          "detail": "release 0.4.5 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/pydantic/typing-inspection"
+        }
+      },
+      "version": "0.4.5",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "ua-parser",
+      "non_registry_reason": null,
+      "repo": "github.com/ua-parser/uap-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "deprecated": {
+          "detail": "release 1.0.2 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        }
+      },
+      "version": "1.0.2",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "ua-parser-builtins",
+      "non_registry_reason": null,
+      "repo": "github.com/ua-parser/uap-python",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "deprecated": {
+          "detail": "release 202610 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/ua-parser/uap-python"
+        }
+      },
+      "version": "202610",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "uvicorn",
+      "non_registry_reason": null,
+      "repo": "github.com/Kludex/uvicorn",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        },
+        "deprecated": {
+          "detail": "release 0.54.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/Kludex/uvicorn"
+        }
+      },
+      "version": "0.54.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "uvloop",
+      "non_registry_reason": null,
+      "repo": "github.com/magicstack/uvloop",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        },
+        "deprecated": {
+          "detail": "release 0.23.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/magicstack/uvloop"
+        }
+      },
+      "version": "0.23.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "watchfiles",
+      "non_registry_reason": null,
+      "repo": "github.com/samuelcolvin/watchfiles",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        },
+        "deprecated": {
+          "detail": "release 1.3.0 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/samuelcolvin/watchfiles"
+        }
+      },
+      "version": "1.3.0",
+      "version_source": "manifest-pin"
+    },
+    {
+      "dev": false,
+      "ecosystem": "PyPI",
+      "exists": true,
+      "flagged": [],
+      "name": "websockets",
+      "non_registry_reason": null,
+      "repo": "github.com/python-websockets/websockets",
+      "signals": {
+        "advisories": {
+          "detail": "no advisories recorded",
+          "state": "assessed_clean",
+          "value": []
+        },
+        "archived": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        },
+        "binary_artifacts": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        },
+        "code_review": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        },
+        "dangerous_workflow": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        },
+        "deprecated": {
+          "detail": "release 17.4 is not yanked",
+          "state": "assessed_clean",
+          "value": false
+        },
+        "downloads": {
+          "detail": "PyPI's download counters are disabled and return -1",
+          "state": "unassessable",
+          "value": null
+        },
+        "install_script": {
+          "detail": "install-time execution depends on whether a wheel or an sdist is installed, which this collector does not determine",
+          "state": "unassessable",
+          "value": null
+        },
+        "provenance": {
+          "detail": "PyPI publish attestations are not read by this collector",
+          "state": "unassessable",
+          "value": null
+        },
+        "publisher_concentration": {
+          "detail": "PyPI publishes no upload ACL, so who can publish this package is not observable",
+          "state": "unassessable",
+          "value": null
+        },
+        "security_policy": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        },
+        "staleness": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        },
+        "token_permissions": {
+          "detail": "the GitHub API rate-limited this audit",
+          "state": "unassessable",
+          "value": "rate limited by https://api.github.com/repos/python-websockets/websockets"
+        }
+      },
+      "version": "17.4",
+      "version_source": "manifest-pin"
+    }
+  ],
+  "ecosystems": {
+    "PyPI": 56
+  },
+  "notes": [
+    "gh is not authenticated. GitHub allows 60 requests/hour unauthenticated against 5000 authenticated, so repository signals may be unassessable.",
+    "Repository-level criteria (archived, maintenance activity, security policy, and the Scorecard checks) describe the source repository rather than the package. 56 dependencies resolve to 54 distinct repositories, so one repository can appear as several findings. Shared: github.com/pydantic/pydantic, github.com/ua-parser/uap-python",
+    "Optional tooling detected: none. Not installed, so not used: bundler-audit, cargo-audit, npm, osv-scanner, pip-audit.",
+    "Direct dependencies only. Advisories attach to the package that ships the affected code, so an umbrella package can look clean while its components are not \u2014 rails 5.0.0 reports 0 advisories where actionpack 5.0.0 reports 10. Transitive dependencies were not examined: no lockfile resolves the transitive tree (package-lock.json, uv.lock, or a go 1.17+ go.mod).",
+    "HTTP sources: 66 fetched, 56 served from cache (oldest 0.1h old), 0 refetched as stale, 0 unavailable offline, 56 errors."
+  ],
+  "scan": {
+    "commit": null,
+    "manifests": [
+      "requirements.txt"
+    ],
+    "path": "/p",
+    "scanned_at": "2026-11-21T03:08:43+00:00",
+    "subject": "p"
+  },
+  "target": "/p",
+  "transitive": {
+    "checked": 0,
+    "examined": false,
+    "excluded_direct": 0,
+    "flagged": [],
+    "lockfile_entries": 0,
+    "reason": "no lockfile resolves the transitive tree (package-lock.json, uv.lock, or a go 1.17+ go.mod)",
+    "sources": [],
+    "total": 0,
+    "unverifiable": []
+  }
+}
