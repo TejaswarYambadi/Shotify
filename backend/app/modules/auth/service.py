@@ -9,7 +9,7 @@ from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.errors import RateLimited, Unauthenticated, ValidationFailed
+from app.core.errors import Forbidden, RateLimited, Unauthenticated, ValidationFailed
 from app.core.security import ip_fingerprint, new_session_token, sha256_bytes
 from app.modules.auth import passwords
 from app.modules.auth.models import User
@@ -308,8 +308,21 @@ async def request_deletion(
 
 
 async def cancel_deletion(session: AsyncSession, user_id: uuid.UUID) -> None:
-    """Restore a pending-deletion account. A no-op for any other status."""
-    await AuthRepository(session).clear_pending_deletion(user_id)
+    """Restore a pending-deletion account within DELETION_GRACE. No-op for other statuses.
+
+    Raises:
+        Forbidden: ``deletion_window_expired`` once the request is 30 days old or more
+            (spec 6.4); the account stays pending and the purge job removes it.
+    """
+    repo = AuthRepository(session)
+    if not await repo.clear_pending_deletion(user_id, DELETION_GRACE):
+        user = await repo.get_user(user_id)
+        if user is not None and user.status == "pending_deletion":
+            raise Forbidden(
+                "deletion_window_expired",
+                "The 30-day window to cancel this account deletion has passed.",
+            )
+        return
     await session.commit()
 
 

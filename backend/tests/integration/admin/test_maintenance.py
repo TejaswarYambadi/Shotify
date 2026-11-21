@@ -321,6 +321,74 @@ async def test_account_purge_skipped_when_deletion_cancelled_mid_run(
     assert await scalar(db_session, "SELECT count(*) FROM links WHERE owner_id = :u", u=uid) == 1
 
 
+async def test_user_restored_between_link_purge_batches_keeps_links_and_account(
+    db_session, run, monkeypatch
+):
+    """Purging is batched across transactions; the user is re-checked under a row lock
+    at the start of every one, so a restore between batches stops the purge there."""
+    monkeypatch.setattr(maintenance, "BATCH_SIZE", 2)
+    uid = await add_user(db_session, "u@x.io", status="pending_deletion",
+                         requested=days_ago(31))
+    l1 = await add_link(db_session, uid, "u-one")
+    l2 = await add_link(db_session, uid, "u-two")
+    await add_clicks(db_session, l1, days_ago(3), 3)
+    await add_clicks(db_session, l2, days_ago(3), 3)
+
+    real = maintenance.analytics.delete_clicks_for_link
+    calls: list[int] = []
+
+    async def batch_then_restore(session, link_id, batch=5000):
+        n = await real(session, link_id, batch)
+        calls.append(n)
+        if len(calls) == 1:  # the user cancels right after the first batch
+            await session.execute(
+                text(
+                    "UPDATE users SET status = 'active', deletion_requested_at = NULL "
+                    "WHERE id = :u"
+                ),
+                {"u": uid},
+            )
+        return n
+
+    monkeypatch.setattr(maintenance.analytics, "delete_clicks_for_link", batch_then_restore)
+    report = await run()
+
+    assert calls == [2]  # no further batch ran after the restore
+    assert report.users_purged == 0 and report.links_purged == 0 and report.failures == 0
+    assert await scalar(db_session, "SELECT status FROM users WHERE id = :u", u=uid) == "active"
+    rows = await q(
+        db_session,
+        "SELECT l.code, sc.retired_at, (SELECT count(*) FROM clicks c WHERE c.link_id = l.id) n "
+        "FROM links l JOIN short_codes sc ON sc.code = l.code WHERE l.owner_id = :u "
+        "ORDER BY l.code",
+        u=uid,
+    )
+    assert [(r.code, r.retired_at, r.n) for r in rows] == [
+        ("u-one", None, 1),
+        ("u-two", None, 3),
+    ]
+
+
+async def test_user_restored_before_final_step_is_not_deleted(db_session, run, monkeypatch):
+    """Re-checked (locked) immediately before purge_user too."""
+    uid = await add_user(db_session, "u@x.io", status="pending_deletion",
+                         requested=days_ago(31))
+    await add_link(db_session, uid, "u-one")
+    real = maintenance.links.purge_link
+
+    async def purge_then_restore(session, link_id, now, **kw):
+        ok = await real(session, link_id, now, **kw)
+        await session.execute(
+            text("UPDATE users SET status = 'active', deletion_requested_at = NULL")
+        )
+        return ok
+
+    monkeypatch.setattr(maintenance.links, "purge_link", purge_then_restore)
+    report = await run()
+    assert report.links_purged == 1 and report.users_purged == 0 and report.failures == 0
+    assert await scalar(db_session, "SELECT status FROM users WHERE id = :u", u=uid) == "active"
+
+
 # -- rollup and raw-click retention (6.5) ---------------------------------------------
 
 

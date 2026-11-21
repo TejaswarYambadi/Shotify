@@ -199,11 +199,21 @@ class AuthRepository:
         )
         return result.scalar_one_or_none() is not None
 
-    async def clear_pending_deletion(self, user_id: uuid.UUID) -> bool:
-        """pending_deletion -> active. False when the user was not pending (no-op)."""
+    async def clear_pending_deletion(self, user_id: uuid.UUID, grace: timedelta) -> bool:
+        """pending_deletion -> active, only while the request is younger than ``grace``.
+
+        False when not pending or the window has expired. The UPDATE row-locks the user,
+        so it serializes with the purge job's FOR UPDATE (lock_user_pending_since): it
+        waits, then re-evaluates the WHERE against the committed row (or finds it gone).
+        """
         result = await self.session.execute(
             update(User)
-            .where(User.id == user_id, User.status == "pending_deletion")
+            .where(
+                User.id == user_id,
+                User.status == "pending_deletion",
+                # same boundary as users_pending_since: exactly `grace` ago is expired
+                User.deletion_requested_at > func.now() - grace,
+            )
             .values(status="active", deletion_requested_at=None, updated_at=func.now())
             .returning(User.id)
         )

@@ -133,6 +133,9 @@ async def cancel_deletion(
     ctx: AuthContext = Depends(context_allow_pending),
     session: AsyncSession = Depends(get_session),
 ) -> Response:
-    """Restore a pending-deletion account (204 no-op when it is not pending)."""
+    """Restore a pending-deletion account (204 no-op when it is not pending).
+
+    403 ``deletion_window_expired`` once the request is 30+ days old (spec 6.4).
+    """
     await service.cancel_deletion(session, ctx.user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

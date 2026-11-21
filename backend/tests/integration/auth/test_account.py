@@ -164,6 +164,39 @@ async def test_cancel_deletion_restores_active_status(client, db_session, make_u
     assert me.json()["status"] == "active" and me.json()["deletion_scheduled_for"] is None
 
 
+@pytest.mark.parametrize(
+    "age",
+    [timedelta(days=30), timedelta(days=30, seconds=1), timedelta(days=45)],
+    ids=["exactly-30d", "30d+1s", "45d"],
+)
+async def test_cancel_deletion_refused_once_window_expired(client, db_session, make_user, age):
+    """Spec 6.4: 30 days to cancel. Exactly 30 days is expired (same boundary as
+    users_due_for_purge: deletion_requested_at <= now - 30d)."""
+    await make_user("late@x.io", status="pending_deletion")
+    await login(client, "late@x.io")
+    # now() is the (shared) transaction timestamp, so the boundary is exact here
+    await db_session.execute(
+        text("UPDATE users SET deletion_requested_at = now() - CAST(:a AS interval)"),
+        {"a": age},
+    )
+    r = await client.delete(DELETION)
+    assert r.status_code == 403
+    assert r.json()["code"] == "deletion_window_expired"
+    assert await _scalar(db_session, "SELECT status FROM users") == "pending_deletion"
+    # the restricted session still works for GET /me
+    assert (await client.get(ME)).json()["status"] == "pending_deletion"
+
+
+async def test_cancel_deletion_allowed_just_inside_window(client, db_session, make_user):
+    await make_user("edge@x.io", status="pending_deletion")
+    await login(client, "edge@x.io")
+    await db_session.execute(
+        text("UPDATE users SET deletion_requested_at = now() - interval '29 days 23:59:59'")
+    )
+    assert (await client.delete(DELETION)).status_code == 204
+    assert await _scalar(db_session, "SELECT status FROM users") == "active"
+
+
 async def test_cancel_deletion_when_not_pending_is_idempotent_204(
     client, db_session, make_user
 ):
