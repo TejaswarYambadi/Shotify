@@ -2,9 +2,11 @@
 
 **Local, indicative — not production proof. The 1,000 RPS / p95 < 50 ms target is a future production validation goal.**
 
-Commit measured: `28b3f2b` (includes the `click_daily(day)` index, migration 0006). All numbers below are copied
-from the Locust CSVs and `docker stats` snapshots of this session. Each step was run once (u25 twice), so expect
-run-to-run noise; see "Caveats".
+Commit measured: `28b3f2b` (includes the `click_daily(day)` index, migration 0006). Most numbers below are copied
+from the Locust CSVs and `docker stats` snapshots of this session, which are retained in the data folder. A few were
+read during the session from the api log or a terminal and were **not retained**; each one is labelled where it is used:
+the click-drop counts and HTTP 500 log counts (api log, hand-transcribed), the `EXPLAIN` execution time (0.098 ms) and the
+hottest link's click count (16,262 of 107,938). Each step was run once (u25 twice), so expect run-to-run noise; see "Caveats".
 
 **Read this first: a 0 in a failure column does not mean nothing went wrong.** Under overload this version has two
 defects that the Locust error rate does not (fully) show: (1) the database connection pool times out, which returns
@@ -62,7 +64,7 @@ the browser and the IDE were not controlled for.
 Failure columns are split: "redirect failures" counts only `GET /{code}` requests (Locust: not 302); "all-request failures"
 counts every request type (redirects, dashboard calls, login). **Neither column counts dropped clicks** (see the next column).
 
-| Step (users) | RPS (redirects) | RPS (all) | p50 ms | p95 ms | p99 ms | Redirect failures | All-request failures | Clicks dropped (api log) |
+| Step (users) | RPS (redirects) | RPS (all) | p50 ms | p95 ms | p99 ms | Redirect failures | All-request failures | Clicks dropped (api log; hand-transcribed, log not retained) |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 54.4 | 54.9 | 8 | 15 | 26 | 0 of 3,288 | 0 of 3,319 | none logged |
 | 15 | 84.2 | 84.7 | 8 | 20 | 40 | 0 of 5,009 | 0 of 5,038 | none logged |
@@ -122,7 +124,7 @@ Postgres CPU is noisy (u25 run 1 vs run 2: 133.31% vs 57.10% at the same load); 
 | 400 | 1,200 / 2,000 (n=186, 80 failed) | 1,200 / 2,000 (n=61, 29 failed) | 1,300 / 2,100 (n=69, 25 failed) |
 
 The 12-month report is not visibly worse than the 30-day report at these data sizes: at the end of the session the hottest
-link had 16,262 of the 107,938 raw clicks. Samples are too small to separate the two below 50 users, and under saturation
+link had 16,262 of the 107,938 raw clicks (source: terminal during session, not retained). Samples are too small to separate the two below 50 users, and under saturation
 all three endpoints are dominated by queueing. A larger click table is needed before the 12-month double scan can be judged.
 
 ## Defects found (not fixed; this task measured only)
@@ -131,8 +133,8 @@ all three endpoints are dominated by queueing. A larger click table is needed be
    default SQLAlchemy pool (5 + 10 per worker, 30 s timeout) the api log showed
    `sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00`.
    Two effects: (a) redirects return `500` (400-user step: 1 of 11,833 redirects; 4-process 200-user step: 8 of 11,529, all on
-   `GET /{code}`; the log showed 9 `500`s in that minute); (b) `record_click` swallows the same timeout and logs
-   `click_record_failed`, so the redirect returns `302` and Locust counts it a success. Dropped clicks logged: 3 (01:51), 15 (01:52),
+   `GET /{code}`; the api log showed 9 `500`s in that minute, hand-transcribed, log not retained); (b) `record_click` swallows the same timeout and logs
+   `click_record_failed`, so the redirect returns `302` and Locust counts it a success. Dropped clicks logged (api log, hand-transcribed, log not retained): 3 (01:51), 15 (01:52),
    18 (01:53), 72 (01:58), total 108 (assignment to steps in the Results section). This is a correctness defect on the redirect
    path (a user-visible 500) and a data-loss defect (lost analytics), triggered only by sustained overload in this run
    (200 users and up). The reconciliation of `count(clicks)` against 302 responses is not possible: the database was deleted at
@@ -169,7 +171,8 @@ Evidence, in order:
 2. **The API workers are CPU-bound at saturation; Postgres is not.** Postgres stayed at 96-174% of 12 cores, nginx at 28-33%.
 3. **Click recording is the dominant cost per redirect, not the code lookup.** With HEAD (lookup only, no click) at 25 users the api
    used 65.87% CPU and Postgres 20.02%; with GET (lookup plus click INSERT and commit) 123.69-161.90% and 57.10-133.31% across
-   runs. The lookup query itself is cheap: `EXPLAIN (ANALYZE, BUFFERS)` shows three index scans and an execution time of 0.098 ms.
+   runs. The lookup query itself is cheap: `EXPLAIN (ANALYZE, BUFFERS)` shows three index scans and an execution time of 0.098 ms
+   (source: terminal during session, not retained).
    With `synchronous_commit` off, Postgres CPU fell to 29.73% and p95 to 30 ms at the same user count, which points at the
    per-click commit (WAL flush on Docker Desktop's virtualized disk) as the main Postgres cost. That is a hypothesis supported
    by one run, and a laptop WSL2 disk is not representative of production storage.
@@ -185,7 +188,7 @@ development notes, not re-measured here). If it turns out to be CPU-bound, the o
 
 ## Decision / Phase 2 recommendation
 
-- **Redis for code lookups: not justified yet.** The lookup is a single indexed query (0.098 ms in `EXPLAIN`), and removing the click
+- **Redis for code lookups: not justified yet.** The lookup is a single indexed query (0.098 ms in `EXPLAIN`; terminal output, not retained), and removing the click
   write (HEAD run) cut api CPU from 123.69% to 65.87% and Postgres CPU from 63.15% to 20.02% (diag25 vs head25, 30 s runs at 25 users). A cache would only remove the lookup
   part of that cost, and the measured limit is api CPU plus the per-click write.
 - **The Phase 3 trigger is met locally: "measured click-insert cost on the redirect path".** Next experiment, before adding RabbitMQ and
