@@ -77,3 +77,13 @@ async def test_click_daily_rejects_negative_and_cascades(db_session):
     )
     await db_session.execute(text("DELETE FROM links WHERE id = :l"), {"l": link_id})
     assert (await db_session.execute(text("SELECT count(*) FROM click_daily"))).scalar_one() == 0
+
+
+async def test_click_daily_day_index_exists(db_session):
+    """0006: serves the maintenance job's max(day) lookup (PK leads with link_id)."""
+    rows = await db_session.execute(
+        text("SELECT indexdef FROM pg_indexes WHERE indexname = 'click_daily_day_idx'")
+    )
+    defs = [r[0] for r in rows.all()]
+    assert len(defs) == 1
+    assert "ON public.click_daily" in defs[0] and "(day)" in defs[0]
