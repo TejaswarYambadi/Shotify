@@ -15,8 +15,20 @@ from tests.integration.links.conftest import register_and_login
 UTC = timezone.utc
 
 
+# Frozen clock: the service's notion of "today" is pinned, so seeding relative to
+# today() can never straddle a UTC midnight between seeding and the request.
+FROZEN_NOW = datetime(2026, 6, 15, 12, 0, tzinfo=UTC)  # deliberately not the real date
+
+
 def today() -> datetime:
-    return datetime.now(UTC)
+    return FROZEN_NOW
+
+
+@pytest.fixture(autouse=True)
+def _frozen_clock(monkeypatch):
+    from app.modules.analytics import service
+
+    monkeypatch.setattr(service, "_today", lambda: FROZEN_NOW.date())
 
 
 def at(days_ago: int, hour: int = 12, minute: int = 0) -> datetime:
@@ -177,6 +189,21 @@ async def test_breakdown_ties_are_broken_by_value_with_null_last(user_client, li
         await add_click(db_session, link.id, at(0), n=2, country=c)
     body = (await user_client.get(url(link.id, range="7d"))).json()
     assert [c["value"] for c in body["countries"]] == ["BR", "CA", "ZA", None]
+
+
+async def test_breakdown_tie_at_rank_10_cut_matches_displayed_order(
+    user_client, link, db_session
+):
+    """11 browsers tied: the top-10 cut uses the same (code point) order as the display.
+
+    Under a linguistic collation (en_US) "Zed" sorts after "a0".."a9" and would be cut;
+    in code point order (COLLATE "C", and Python's str order) "Zed" comes first.
+    """
+    values = ["Zed"] + [f"a{i}" for i in range(10)]
+    for v in values:
+        await add_click(db_session, link.id, at(0), n=1, browser=v)
+    body = (await user_client.get(url(link.id, range="7d"))).json()
+    assert [b["value"] for b in body["browsers"]] == sorted(values)[:10]
 
 
 async def test_all_breakdown_dimensions_populated(user_client, link, db_session):

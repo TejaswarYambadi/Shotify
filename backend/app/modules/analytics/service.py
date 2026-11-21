@@ -106,9 +106,14 @@ SUMMARY_DAYS = 30
 MAX_SUMMARY_IDS = 100
 
 
+def _today() -> date:
+    """Current UTC date; the single clock read of the reports (tests pin it)."""
+    return datetime.now(timezone.utc).date()
+
+
 def _window(days: int) -> tuple[date, date]:
     """The last ``days`` UTC days ending today, inclusive."""
-    end = datetime.now(timezone.utc).date()
+    end = _today()
     return end - timedelta(days=days - 1), end
 
 

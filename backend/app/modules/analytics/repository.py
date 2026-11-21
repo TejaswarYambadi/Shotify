@@ -88,7 +88,9 @@ async def breakdowns(
     """(dimension, value, clicks) for the top-N of each dimension plus all versions.
 
     A single scan via GROUPING SETS; ranking happens on the (small) grouped rows.
-    Ties break by value ascending, NULL last, so results are deterministic.
+    Ties break by value ascending in code point order (COLLATE "C", the same order
+    as Python str comparison used for display), NULL last, so the top-N cut and the
+    displayed order agree regardless of the database collation.
     """
     lo, hi = _bounds(start, end)
     rows = await session.execute(
@@ -97,7 +99,7 @@ async def breakdowns(
             SELECT dim, value, n FROM (
                 SELECT dim, value, n,
                        row_number() OVER (
-                           PARTITION BY dim ORDER BY n DESC, value ASC NULLS LAST
+                           PARTITION BY dim ORDER BY n DESC, value COLLATE "C" ASC NULLS LAST
                        ) AS rn
                 FROM (
                     SELECT CASE
