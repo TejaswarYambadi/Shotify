@@ -73,9 +73,12 @@ async def history(
 
 async def set_disabled(
     session: AsyncSession, link_id: uuid.UUID, disabled: bool
-) -> None:
-    """Set or clear disabled_at. Flushes only; the caller commits (R6)."""
-    await repository.set_disabled_at(session, link_id, disabled)
+) -> bool:
+    """Set or clear disabled_at; idempotent (re-disabling keeps the first timestamp).
+
+    Returns False when ``link_id`` matches no link. Flushes only; the caller commits (R6).
+    """
+    return await repository.set_disabled_at(session, link_id, disabled)
 
 
 async def get_link_by_code(session: AsyncSession, code: str) -> LinkAdminView | None:

@@ -240,13 +240,20 @@ async def get_by_code(session: AsyncSession, code: str) -> Link | None:
 
 async def set_disabled_at(
     session: AsyncSession, link_id: uuid.UUID, disabled: bool
-) -> None:
-    await session.execute(
+) -> bool:
+    """Set/clear disabled_at; False when the id matches no link.
+
+    Disabling keeps the first timestamp (coalesce), so repeating it is idempotent.
+    """
+    result = await session.execute(
         update(Link)
         .where(Link.id == link_id)
-        .values(disabled_at=func.now() if disabled else None)
+        .values(
+            disabled_at=func.coalesce(Link.disabled_at, func.now()) if disabled else None
+        )
     )
     await session.flush()
+    return result.rowcount > 0
 
 
 async def resolve_code_row(session: AsyncSession, code: str) -> Row | None:

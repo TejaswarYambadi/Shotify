@@ -121,3 +121,19 @@ source_modules =
     app.modules.admin
 forbidden_modules =
     app.modules.redirect
+
+[importlinter:contract:admin-no-foreign-internals]
+name = admin uses only other modules' public.py
+type = forbidden
+source_modules =
+    app.modules.admin
+forbidden_modules =
+    app.modules.*.models
+    app.modules.*.repository
+    app.modules.*.service
+    app.modules.*.schemas
+    app.modules.*.router
+allow_indirect_imports = True
+ignore_imports =
+    app.modules.admin.** -> app.modules.admin.**
+unmatched_ignore_imports_alerting = none

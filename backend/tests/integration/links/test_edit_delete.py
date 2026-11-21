@@ -295,3 +295,38 @@ async def test_concurrent_edits_produce_distinct_versions(committed_client):
     )
     assert [r.status_code for r in results] == [200, 200]
     assert sorted(r.json()["destination_version"] for r in results) == [2, 3]
+
+
+async def test_set_disabled_is_idempotent_and_reports_unknown_ids(user_client, db_session):
+    """Re-disabling keeps the first disabled_at; an unknown id returns False."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from app.modules.links import public
+
+    created = await user_client.post(
+        "/api/v1/links", json={"destination_url": "https://example.com/x"}
+    )
+    lid = uuid.UUID(created.json()["id"])
+
+    async def _disabled_at():
+        row = await db_session.execute(
+            text("SELECT disabled_at FROM links WHERE id = :i"), {"i": lid}
+        )
+        return row.scalar_one()
+
+    assert await public.set_disabled(db_session, lid, True) is True
+    first = await _disabled_at()
+    assert first is not None
+    # Move the clock: now() is the txn start, so use clock_timestamp via a manual bump.
+    await db_session.execute(
+        text("UPDATE links SET disabled_at = disabled_at - interval '1 hour' WHERE id=:i"),
+        {"i": lid},
+    )
+    bumped = await _disabled_at()
+    assert await public.set_disabled(db_session, lid, True) is True
+    assert await _disabled_at() == bumped  # not overwritten with a new now()
+    assert await public.set_disabled(db_session, lid, False) is True
+    assert await _disabled_at() is None
+    assert await public.set_disabled(db_session, uuid.uuid4(), True) is False

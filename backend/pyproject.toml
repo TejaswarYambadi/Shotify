@@ -17,6 +17,7 @@ dependencies = [
     "pwdlib[argon2]>=0.2.1,<0.4",
     "ua-parser>=1.0.1,<2",
     "maxminddb>=2.6,<4",
+    "typer>=0.15,<1",
 ]
 
 [project.optional-dependencies]
@@ -29,6 +30,9 @@ dev = [
     "mmdb-writer>=0.2.7,<1",  # builds a tiny .mmdb fixture; real DB-IP file never needed in tests
     "netaddr>=1,<2",  # tests import it directly (GeoIP fixture)
 ]
+
+[project.scripts]
+linkforge = "app.cli:main"
 
 [tool.setuptools.package-data]
 "app.modules.redirect" = ["*.html"]
