@@ -2,3 +2,9 @@ __pycache__
 .pytest_cache
 .venv
 data
+# Never bake secrets, local state or test-only files into an image.
+.env*
+.coverage
+tests
+.import_linter_cache
+htmlcov

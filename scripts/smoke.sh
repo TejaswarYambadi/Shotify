@@ -67,6 +67,11 @@ for path in "/health/live" "/app/"; do
   grep -qi '^x-content-type-options: nosniff' <<<"$h" || fail "nosniff missing on $path"
   grep -qi '^referrer-policy: strict-origin-when-cross-origin' <<<"$h" || fail "Referrer-Policy missing on $path"
 done
+echo "== /app (no slash) redirects to /app/ with a relative Location"
+h=$(curl -sS -m 15 -D - -o /dev/null "$BASE/app")
+grep -q '^HTTP/[0-9.]* 301' <<<"$h" || fail "expected 301 for /app: $h"
+grep -Eqi '^location: /app/[[:space:]]*$' <<<"$h" || fail "wrong Location for /app: $h"
+
 page=$(curl -sS -m 15 "$BASE/app/")
 grep -q 'IP geolocation by' <<<"$page" && grep -q 'db-ip.com' <<<"$page" || fail "DB-IP attribution missing on /app/"
 

@@ -32,6 +32,7 @@ EXPOSE 8000
 # stdlib probe, no curl in the image
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=3 \
     CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2).status == 200 else 1)"]
-# Shell form of exec: expands UVICORN_WORKERS. Deliberately NO --proxy-headers /
-# --forwarded-allow-ips: the app reads X-Real-IP itself (core.security.client_ip).
-CMD ["sh", "-c", "exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS} --no-access-log"]
+# Shell form of exec: expands UVICORN_WORKERS. --no-proxy-headers explicitly (uvicorn
+# defaults it ON): the app reads X-Real-IP itself (core.security.client_ip), and
+# nothing else may rewrite the client address from X-Forwarded-* headers.
+CMD ["sh", "-c", "exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS} --no-access-log --no-proxy-headers"]

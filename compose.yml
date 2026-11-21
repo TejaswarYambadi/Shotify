@@ -14,6 +14,8 @@ x-app-env: &app-env
   SUPPORT_CONTACT: ${SUPPORT_CONTACT:-}
   GEOIP_DB_PATH: ${GEOIP_DB_PATH:-data/dbip-country-lite.mmdb}
   UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+  # Spec 8.3 default; raise only for local repeated smoke runs (README).
+  REGISTER_PER_IP_LIMIT: ${REGISTER_PER_IP_LIMIT:-10}
 
 services:
   postgres:

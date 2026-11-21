@@ -62,6 +62,13 @@ docker compose down            # add -v to also delete the database volume
 bash scripts/smoke.sh          # end-to-end check; prints SMOKE OK, tears the stack down
 ```
 
+Each smoke run registers one account from the same client address, and registration is limited
+to 10 per hour per IP (`REGISTER_PER_IP_LIMIT`). The stack keeps its database volume between runs,
+so more than 10 runs in an hour fail at the register step with `429`. Wait for the window, delete
+the volume (`docker compose down -v`), or for local testing only raise the limit in `.env`
+(e.g. `REGISTER_PER_IP_LIMIT=100`; `compose.yml` passes it to the api, default 10) and rerun.
+Never raise it in production.
+
 Open `http://localhost:8080/` (redirects to `/app/`). The `/app/` page is a static placeholder
 until the web app lands. Privacy: nginx and uvicorn access logs contain no client IPs.
 
@@ -93,6 +100,9 @@ See `docs/operations.md` for all admin commands.
   `COOKIE_SECURE=false`; API docs are disabled), `COOKIE_SECURE=true`, and
   `ALLOWED_ORIGIN=https://your.domain`, `PUBLIC_HOST=your.domain`.
 - Set a strong `POSTGRES_PASSWORD` (the postgres port is not published) and a unique `SECRET_KEY`.
+  `compose.yml` pastes `POSTGRES_PASSWORD` verbatim into `DATABASE_URL`, so use only URL-safe
+  characters (`A-Z a-z 0-9 - . _ ~`, e.g. `openssl rand -hex 32`) or percent-encode it in the URL;
+  `@ : / ? # %` would otherwise break the connection string.
 - Keep the API port unpublished: the app trusts `X-Real-IP`, which only nginx may set.
 - nginx error logs are limited to `crit` so client IPs stay out of logs (a `crit` line may still
   include one; see the comment in `nginx.conf`).
