@@ -305,27 +305,76 @@ def _incorrect(field: str) -> ValidationFailed:
 
 
 async def _verify_user_password(
-    session: AsyncSession, repo: AuthRepository, user_id: uuid.UUID, raw: str, field: str
+    session: AsyncSession,
+    repo: AuthRepository,
+    ctx: AuthContext,
+    raw: str,
+    field: str,
+    ip: str | None,
 ) -> None:
-    """Raise a 422 on ``field`` unless ``raw`` matches the user's password."""
-    user = await repo.get_user(user_id)
+    """Raise a 422 on ``field`` unless ``raw`` matches the user's password.
+
+    Rate limited per user (Task 16a: a stolen session must not allow unlimited Argon2
+    guessing of the current password). Commit-before-check, as for registration:
+    the check is recorded as failed and COMMITTED, then failed checks in the window
+    (own row included) are counted, so a concurrent burst cannot slip past the
+    limit. A blocked check deletes its own row (it never reached Argon2); a correct
+    password flips its row to succeeded, so successful checks never count (a correct
+    password racing concurrent wrong ones can still be blocked, like the old login
+    limiter; acceptable for a rare signed-in action). Keyed on the account's email
+    (emails never change in v1); only the signed-in user can reach this, so the 429
+    tells them nothing about anyone else.
+
+    Raises:
+        RateLimited: more than ACCOUNT_PASSWORD_CHECK_PER_USER_LIMIT failed checks.
+        ValidationFailed: the password is wrong.
+    """
+    settings = get_settings()
+    window = timedelta(seconds=settings.ACCOUNT_PASSWORD_CHECK_WINDOW_SECONDS)
+    key = ctx.user.email.lower()
+    attempt_id = await repo.record_attempt(
+        kind="password_check",
+        email_lower=key,
+        ip_hmac=ip_fingerprint(ip or _UNKNOWN_IP),
+        outcome="failed",
+    )
+    await session.commit()
+
+    by_user = await repo.email_attempts_since(
+        kind="password_check", email_lower=key, window=window, outcomes=("failed",)
+    )
+    if by_user.count > settings.ACCOUNT_PASSWORD_CHECK_PER_USER_LIMIT:
+        await repo.delete_attempt(attempt_id)
+        await session.commit()
+        raise RateLimited(
+            "rate_limited",
+            "Too many incorrect password attempts. Try again later.",
+            retry_after_seconds=_retry_after(by_user, window),
+        )
+
+    user = await repo.get_user(ctx.user.id)
     # End the read transaction so no connection idles in a transaction during Argon2.
     await session.commit()
     if user is None or not await passwords.verify_password(raw, user.password_hash):
         raise _incorrect(field)
+    await repo.set_attempt_outcome(attempt_id, "succeeded")
+    # Commit now: the password WAS correct even if the caller's change fails later,
+    # and no transaction stays open across the caller's Argon2 hash.
+    await session.commit()
 
 
 async def change_password(
-    session: AsyncSession, ctx: AuthContext, data: ChangePasswordIn
+    session: AsyncSession, ctx: AuthContext, data: ChangePasswordIn, ip: str | None = None
 ) -> None:
     """Change the caller's password; keep this session, revoke all the others.
 
     Raises:
+        RateLimited: too many failed current-password checks for this user.
         ValidationFailed: current password is wrong (field ``current_password``).
     """
     repo = AuthRepository(session)
     await _verify_user_password(
-        session, repo, ctx.user.id, data.current_password, "current_password"
+        session, repo, ctx, data.current_password, "current_password", ip
     )
     new_hash = await passwords.hash_password(data.new_password)
     await repo.set_password_hash(ctx.user.id, new_hash)
@@ -334,15 +383,16 @@ async def change_password(
 
 
 async def request_deletion(
-    session: AsyncSession, ctx: AuthContext, data: DeletionRequestIn
+    session: AsyncSession, ctx: AuthContext, data: DeletionRequestIn, ip: str | None = None
 ) -> None:
     """Schedule the account for purge (30 days) and revoke every session, this one too.
 
     Raises:
+        RateLimited: too many failed password checks for this user.
         ValidationFailed: password is wrong (field ``password``).
     """
     repo = AuthRepository(session)
-    await _verify_user_password(session, repo, ctx.user.id, data.password, "password")
+    await _verify_user_password(session, repo, ctx, data.password, "password", ip)
     await repo.mark_pending_deletion(ctx.user.id)
     await repo.delete_user_sessions(ctx.user.id)
     await session.commit()

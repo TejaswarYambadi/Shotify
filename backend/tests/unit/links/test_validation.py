@@ -204,3 +204,28 @@ def test_other_host_passes_when_public_host_has_port():
 @pytest.mark.parametrize("public", ["[::1]:8080", "[::1]", "::1"])
 def test_self_referential_ipv6_public_host(public):
     assert code_of("http://[::1]:9/x", public)[0] == "self_referential"
+
+
+# --- Unicode format characters (category Cf), Task 16a item 11 -----------------------
+
+CF_CHARS = ["​", "‍", "‮", "⁦", "⁠", "﻿", "­"]
+
+
+@pytest.mark.parametrize("cf", CF_CHARS)
+@pytest.mark.parametrize("where", ["path", "query", "fragment", "host"])
+def test_destination_with_format_character_is_rejected(cf, where):
+    url = {
+        "path": f"https://example.com/a{cf}b",
+        "query": f"https://example.com/?q={cf}",
+        "fragment": f"https://example.com/#x{cf}",
+        "host": f"https://exa{cf}mple.com/",
+    }[where]
+    assert code_of(url) == ("invalid_characters", "destination_url")
+
+
+@pytest.mark.parametrize("cf", CF_CHARS)
+def test_alias_with_format_character_is_rejected(cf):
+    """Already guaranteed by ALIAS_RE (ASCII only); pinned here so it stays that way."""
+    with pytest.raises(ValidationFailed) as exc:
+        normalize_alias(f"spr{cf}ing-sale")
+    assert exc.value.code == "invalid_format"

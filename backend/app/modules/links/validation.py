@@ -66,8 +66,13 @@ def validate_destination(url: str, public_host: str) -> str:
     Normalization: lowercase scheme and host, host as IDNA ASCII. Path, query,
     fragment and port are kept exactly as given.
     """
-    if any(c.isspace() or unicodedata.category(c) == "Cc" for c in url):
-        raise _bad_url("invalid_characters", "The URL must not contain spaces or control characters.")
+    # Cc = control; Cf = invisible format characters (zero-width, bidi overrides such
+    # as U+202E, word joiner, BOM) that can make a destination look like another.
+    if any(c.isspace() or unicodedata.category(c) in ("Cc", "Cf") for c in url):
+        raise _bad_url(
+            "invalid_characters",
+            "The URL must not contain spaces, control or invisible formatting characters.",
+        )
     if len(url) > MAX_URL_LENGTH:
         raise _bad_url("too_long", f"The URL must be at most {MAX_URL_LENGTH} characters.")
 

@@ -32,6 +32,10 @@ def test_rate_limit_settings_have_spec_defaults(monkeypatch):
         3600,
     )
     assert (s.ALIAS_CHECK_PER_USER_LIMIT, s.ALIAS_CHECK_WINDOW_SECONDS) == (60, 60)
+    assert (
+        s.ACCOUNT_PASSWORD_CHECK_PER_USER_LIMIT,
+        s.ACCOUNT_PASSWORD_CHECK_WINDOW_SECONDS,
+    ) == (5, 900)
 
 
 def test_rate_limit_settings_read_from_env(monkeypatch):

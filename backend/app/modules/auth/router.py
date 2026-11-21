@@ -103,11 +103,12 @@ async def me(ctx: AuthContext = Depends(context_allow_pending)) -> MeOut:
 @me_router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
 async def change_password(
     data: ChangePasswordIn,
+    request: Request,
     ctx: AuthContext = Depends(context_active),
     session: AsyncSession = Depends(get_session),
 ) -> Response:
     """Change password; this session stays, all other sessions are revoked."""
-    await service.change_password(session, ctx, data)
+    await service.change_password(session, ctx, data, client_ip(request))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -118,12 +119,13 @@ async def change_password(
 )
 async def request_deletion(
     data: DeletionRequestIn,
+    request: Request,
     response: Response,
     ctx: AuthContext = Depends(context_active),
     session: AsyncSession = Depends(get_session),
 ) -> MessageOut:
     """Schedule deletion in 30 days; every session is revoked, so clear the cookie."""
-    await service.request_deletion(session, ctx, data)
+    await service.request_deletion(session, ctx, data, client_ip(request))
     _clear_cookie(response)
     return MessageOut(message=DELETION_MESSAGE)
 

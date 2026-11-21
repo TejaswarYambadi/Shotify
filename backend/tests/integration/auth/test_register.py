@@ -310,3 +310,18 @@ async def test_register_limit_is_configurable(client, monkeypatch):
         for i in range(3)
     ]
     assert codes == [202, 202, 429]
+
+
+@pytest.mark.parametrize("cf", ["​", "‮", "⁠", "﻿"])
+@pytest.mark.parametrize("field", ["name", "email"])
+async def test_register_rejects_unicode_format_characters_with_422(
+    client, db_session, cf, field
+):
+    """Invisible / bidi-override characters (category Cf) can disguise a name or email."""
+    body = {"name": "Ada", "email": "ada@x.io", "password": "first-pass-1"}
+    body[field] = {"name": f"Ad{cf}a", "email": f"ad{cf}a@x.io"}[field]
+    r = await client.post(URL, json=body)
+    assert r.status_code == 422
+    assert r.json()["code"] == "validation_failed"
+    assert r.json()["errors"][0]["field"] == field
+    assert await _count(db_session, "SELECT count(*) FROM users") == 0

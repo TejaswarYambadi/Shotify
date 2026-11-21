@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     DESTINATION_EDIT_WINDOW_SECONDS: int = Field(60 * 60, ge=1)
     ALIAS_CHECK_PER_USER_LIMIT: int = Field(60, ge=1)
     ALIAS_CHECK_WINDOW_SECONDS: int = Field(60, ge=1)
+    # Failed current-password checks (change-password + deletion-request share it).
+    ACCOUNT_PASSWORD_CHECK_PER_USER_LIMIT: int = Field(5, ge=1)
+    ACCOUNT_PASSWORD_CHECK_WINDOW_SECONDS: int = Field(15 * 60, ge=1)
 
     @field_validator("SECRET_KEY")
     @classmethod

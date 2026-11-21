@@ -401,3 +401,119 @@ async def test_composite_admin_change_is_atomic_when_caller_rolls_back(
     await public.revoke_all_sessions(db_session, uid)
     await db_session.rollback()
     assert await _snapshot(db_session) == before
+
+
+# --- current-password check limiter (Task 16a item 10) ------------------------------
+
+
+def _change(client, current: str):
+    return client.post(PASSWORD, json={"current_password": current, "new_password": NEW_PW})
+
+
+@pytest.fixture
+def verify_calls(monkeypatch):
+    calls: list[str] = []
+    real = passwords.verify_password
+
+    async def spy(raw: str, hashed: str) -> bool:
+        calls.append(raw)
+        return await real(raw, hashed)
+
+    monkeypatch.setattr(passwords, "verify_password", spy)
+    return calls
+
+
+async def test_sixth_wrong_current_password_returns_429_without_argon2(
+    client, db_session, make_user, verify_calls
+):
+    await make_user("pc@x.io")
+    await login(client, "pc@x.io")
+    verify_calls.clear()
+    for i in range(5):
+        assert (await _change(client, f"wrong-{i}")).status_code == 422
+    r = await _change(client, PW)  # even the right password is blocked now
+    assert r.status_code == 429
+    assert r.json()["code"] == "rate_limited"
+    assert 1 <= int(r.headers["Retry-After"]) <= 900
+    assert len(verify_calls) == 5
+
+
+async def test_change_password_and_deletion_request_share_the_budget(
+    client, db_session, make_user
+):
+    await make_user("pc2@x.io")
+    await login(client, "pc2@x.io")
+    for i in range(3):
+        assert (await _change(client, f"wrong-{i}")).status_code == 422
+    for i in range(2):
+        r = await client.post(DELETION, json={"password": f"wrong-{i}"})
+        assert r.status_code == 422
+    assert (await client.post(DELETION, json={"password": PW})).status_code == 429
+    assert await _scalar(db_session, "SELECT status FROM users") == "active"
+
+
+async def test_correct_current_password_not_blocked_below_the_limit(
+    client, db_session, make_user
+):
+    await make_user("pc3@x.io")
+    await login(client, "pc3@x.io")
+    for i in range(4):
+        assert (await _change(client, f"wrong-{i}")).status_code == 422
+    assert (await _change(client, PW)).status_code == 204
+    # Successful checks do not count: 4 failed + 1 succeeded, one more failure allowed.
+    r = await client.post(
+        PASSWORD, json={"current_password": "wrong-x", "new_password": "another-pass-3"}
+    )
+    assert r.status_code == 422
+    assert (
+        await client.post(
+            PASSWORD, json={"current_password": NEW_PW, "new_password": "another-pass-3"}
+        )
+    ).status_code == 429
+
+
+async def test_password_check_limit_is_per_user_and_configurable(
+    client, db_session, make_user, monkeypatch
+):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "ACCOUNT_PASSWORD_CHECK_PER_USER_LIMIT", 2)
+    await make_user("pc4@x.io")
+    await make_user("pc5@x.io")
+    await login(client, "pc4@x.io")
+    codes = [(await _change(client, "wrong-1")).status_code for _ in range(3)]
+    assert codes == [422, 422, 429]
+    await login(client, "pc5@x.io")  # another user has their own budget
+    assert (await _change(client, "wrong-1")).status_code == 422
+
+
+async def test_blocked_password_checks_leave_no_attempt_rows(client, db_session, make_user):
+    await make_user("pc6@x.io")
+    await login(client, "pc6@x.io")
+    for _ in range(8):
+        await _change(client, "wrong-1")
+    n = await _scalar(
+        db_session,
+        "SELECT count(*) FROM auth_attempts WHERE kind = 'password_check' AND outcome = 'failed'",
+    )
+    assert n == 5
+
+
+@pytest.mark.committed
+async def test_concurrent_wrong_current_password_burst_is_bounded(
+    committed_client, engine, verify_calls
+):
+    import asyncio
+
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("INSERT INTO users (name, email, password_hash) VALUES ('Ada', :e, :h)"),
+            {"e": "burst-pc@x.io", "h": await passwords.hash_password(PW)},
+        )
+    assert (await login(committed_client, "burst-pc@x.io")).status_code == 200
+    verify_calls.clear()
+    results = await asyncio.gather(*(_change(committed_client, f"wrong-{i}") for i in range(12)))
+    codes = [r.status_code for r in results]
+    assert set(codes) <= {422, 429}
+    assert len(verify_calls) <= 5 and codes.count(422) == len(verify_calls)
+    assert codes.count(429) >= 7

@@ -199,3 +199,25 @@ Audit rows and changes are transactional, so a failed command leaves no partial 
 To undo a mistaken action, run the opposite command (`enable-link`, `restore-user`,
 `make-operator` / `revoke-operator`); each is itself audited. A password reset cannot
 be undone, only superseded by another reset.
+
+## Known limitations
+
+### Registration limit counts blocked attempts (shared-NAT lockout)
+
+Registration is limited to `REGISTER_PER_IP_LIMIT` (10) attempts per hour per IP
+fingerprint, and **every** attempt counts, including ones that were themselves refused
+with `429`. Consequence: clients behind one shared address (an office or carrier-grade
+NAT, a VPN exit) share one budget, and one abusive client that keeps retrying can keep
+everyone else behind that address unable to register until it stops for a full window.
+
+This is deliberate, a fail-closed choice: every allowed registration costs an Argon2
+hash, so the limiter must hold against a flood. Counting only successful or allowed
+attempts would let a burst of concurrent requests all pass the check before any of
+them is recorded (the limiter commits the attempt row before counting it precisely to
+prevent that). Login does not have this problem: blocked login attempts delete their
+own row and do not extend the lockout.
+
+Mitigations if it bites: wait for the window to pass; raise `REGISTER_PER_IP_LIMIT`
+for the affected deployment; or (later) move rate limiting to Redis with a token
+bucket per spec Phase 2. Existing accounts are unaffected: login and all signed-in
+actions use separate limits.

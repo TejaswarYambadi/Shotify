@@ -1,6 +1,7 @@
 """Pydantic request/response models for auth."""
 
 import re
+import unicodedata
 from datetime import datetime
 from uuid import UUID
 from typing import Annotated
@@ -25,6 +26,15 @@ def _reject_control_chars(value: str) -> str:
     return value
 
 
+def _reject_format_chars(value: str) -> str:
+    """Reject Unicode category Cf (zero-width, bidi overrides like U+202E, word
+    joiner, BOM): invisible characters that let a name or email impersonate another.
+    Registration only, so existing accounts can still log in."""
+    if any(unicodedata.category(c) == "Cf" for c in value):
+        raise ValueError("Must not contain invisible formatting characters.")
+    return value
+
+
 def normalize_email(value: str) -> str:
     """Trim + lowercase, then validate length, control chars and basic format."""
     email = _reject_control_chars(value.strip().lower())
@@ -41,12 +51,12 @@ class RegisterIn(BaseModel):
     @field_validator("name")
     @classmethod
     def _name(cls, v: str) -> str:
-        return _reject_control_chars(v)
+        return _reject_format_chars(_reject_control_chars(v))
 
     @field_validator("email")
     @classmethod
     def _email(cls, v: str) -> str:
-        return normalize_email(v)
+        return _reject_format_chars(normalize_email(v))
 
 
 class ChangePasswordIn(BaseModel):
