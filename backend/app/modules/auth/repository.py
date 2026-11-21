@@ -3,12 +3,37 @@
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Literal
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from app.modules.auth.models import AuthAttempt, Session, User
+
+Outcome = Literal["pending", "failed", "succeeded"]
+
+# SQLSTATE lock_not_available: raised when lock_timeout expires while waiting.
+LOCK_NOT_AVAILABLE = "55P03"
+
+
+async def lock_login_email(
+    conn: AsyncSession | AsyncConnection, email_lower: str, *, timeout_ms: int
+) -> None:
+    """Take the per-email login lock for the rest of the current transaction.
+
+    Serializes check -> Argon2 verify -> record for one email string (existence-
+    blind: unknown emails lock the same way). Waits at most ``timeout_ms``; past
+    that Postgres raises lock_not_available (SQLSTATE 55P03). set_config(.., true)
+    is transaction-local, like the lock itself.
+    """
+    await conn.execute(
+        text("SELECT set_config('lock_timeout', :t, true)"), {"t": f"{int(timeout_ms)}ms"}
+    )
+    await conn.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"login:{email_lower}"},
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,26 +84,39 @@ class AuthRepository:
     # --- auth_attempts -------------------------------------------------------
 
     async def ip_attempts_since(
-        self, *, kind: str, ip_hmac: bytes, window: timedelta, failed_only: bool = False
+        self,
+        *,
+        kind: str,
+        ip_hmac: bytes,
+        window: timedelta,
+        outcomes: tuple[Outcome, ...] | None = None,
     ) -> AttemptWindow:
-        """Attempts from this IP fingerprint in the window (auth_attempts_ip_idx)."""
+        """Attempts from this IP fingerprint in the window (auth_attempts_ip_idx).
+
+        ``outcomes`` restricts the count (None = every attempt).
+        """
         return await self._window(
-            AuthAttempt.ip_hmac == ip_hmac, kind=kind, window=window, failed_only=failed_only
+            AuthAttempt.ip_hmac == ip_hmac, kind=kind, window=window, outcomes=outcomes
         )
 
     async def email_attempts_since(
-        self, *, kind: str, email_lower: str, window: timedelta, failed_only: bool = False
+        self,
+        *,
+        kind: str,
+        email_lower: str,
+        window: timedelta,
+        outcomes: tuple[Outcome, ...] | None = None,
     ) -> AttemptWindow:
         """Attempts for this email in the window (auth_attempts_email_idx)."""
         return await self._window(
             AuthAttempt.email_lower == email_lower,
             kind=kind,
             window=window,
-            failed_only=failed_only,
+            outcomes=outcomes,
         )
 
     async def _window(
-        self, key_filter, *, kind: str, window: timedelta, failed_only: bool
+        self, key_filter, *, kind: str, window: timedelta, outcomes: tuple[Outcome, ...] | None
     ) -> AttemptWindow:
         now = func.now()
         stmt = select(func.count(), func.min(AuthAttempt.attempted_at), now).where(
@@ -86,28 +124,30 @@ class AuthRepository:
             key_filter,
             AuthAttempt.attempted_at > now - window,
         )
-        if failed_only:
-            stmt = stmt.where(AuthAttempt.succeeded.is_(False))
+        if outcomes is not None:
+            stmt = stmt.where(AuthAttempt.outcome.in_(outcomes))
         count, oldest, db_now = (await self.session.execute(stmt)).one()
         return AttemptWindow(count=count, oldest=oldest, now=db_now)
 
     async def record_attempt(
-        self, *, kind: str, email_lower: str, ip_hmac: bytes, succeeded: bool
+        self, *, kind: str, email_lower: str, ip_hmac: bytes, outcome: Outcome
     ) -> int:
         """Insert one attempt row and return its id (not committed here)."""
         attempt = AuthAttempt(
-            kind=kind, email_lower=email_lower, ip_hmac=ip_hmac, succeeded=succeeded
+            kind=kind, email_lower=email_lower, ip_hmac=ip_hmac, outcome=outcome
         )
         self.session.add(attempt)
         await self.session.flush()
         return attempt.id
 
-    async def mark_attempt_succeeded(self, attempt_id: int) -> None:
+    async def set_attempt_outcome(self, attempt_id: int, outcome: Outcome) -> None:
         await self.session.execute(
-            update(AuthAttempt)
-            .where(AuthAttempt.id == attempt_id)
-            .values(succeeded=True)
+            update(AuthAttempt).where(AuthAttempt.id == attempt_id).values(outcome=outcome)
         )
+
+    async def lock_login_email(self, email_lower: str, *, timeout_ms: int) -> None:
+        """See module-level ``lock_login_email``."""
+        await lock_login_email(self.session, email_lower, timeout_ms=timeout_ms)
 
     async def delete_attempt(self, attempt_id: int) -> None:
         await self.session.execute(delete(AuthAttempt).where(AuthAttempt.id == attempt_id))

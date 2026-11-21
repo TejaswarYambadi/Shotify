@@ -285,27 +285,88 @@ async def test_login_attempt_counted_even_if_request_fails_after_check(
     assert (await login(client, "boom@x.io")).status_code == 429
 
 
+async def _insert_committed_user(engine, email: str, password: str = PW) -> None:
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("INSERT INTO users (name, email, password_hash) VALUES ('Ada', :e, :h)"),
+            {"e": email, "h": await passwords.hash_password(password)},
+        )
+
+
+async def _attempt_outcomes(engine) -> dict[str, int]:
+    async with engine.connect() as conn:
+        rows = await conn.execute(
+            text(
+                "SELECT outcome, count(*) FROM auth_attempts WHERE kind='login' "
+                "GROUP BY outcome"
+            )
+        )
+        return {outcome: n for outcome, n in rows}
+
+
 @pytest.mark.committed
 async def test_concurrent_failed_login_burst_cannot_exceed_email_limit(
-    committed_client, engine
+    committed_client, engine, spy_verify
 ):
+    """12 concurrent WRONG passwords for one email: at most 5 ever reach Argon2."""
+    await _insert_committed_user(engine, "burst@x.io")
     results = await asyncio.gather(
         *(login(committed_client, "burst@x.io", f"bad-pass-{i}") for i in range(12))
     )
     codes = [r.status_code for r in results]
     assert set(codes) <= {401, 429}
-    assert codes.count(401) <= 5
+    assert len(spy_verify) <= 5
+    assert codes.count(401) == len(spy_verify)
     assert codes.count(429) >= 7
-    async with engine.connect() as conn:
-        failed = (
-            await conn.execute(
-                text(
-                    "SELECT count(*) FROM auth_attempts "
-                    "WHERE kind='login' AND NOT succeeded"
-                )
-            )
-        ).scalar_one()
-    assert failed == codes.count(401)
+    assert all(1 <= int(r.headers["Retry-After"]) <= 900 for r in results if r.status_code == 429)
+    # Blocked attempts leave no row; every verified one is a completed failure.
+    assert await _attempt_outcomes(engine) == {"failed": codes.count(401)}
+
+
+@pytest.mark.committed
+async def test_concurrent_correct_logins_for_one_user_all_succeed(
+    committed_client, engine
+):
+    """Task 15 defect: a user's own in-flight logins must not count as failures."""
+    await _insert_committed_user(engine, "many@x.io")
+    results = await asyncio.gather(*(login(committed_client, "many@x.io") for _ in range(10)))
+    assert [r.status_code for r in results] == [200] * 10
+    assert await _attempt_outcomes(engine) == {"succeeded": 10}
+
+
+@pytest.mark.committed
+async def test_concurrent_wrong_logins_across_emails_bounded_by_ip_limit(
+    committed_client, engine, spy_verify
+):
+    """The per-IP limit (20) also holds against a concurrent burst over many emails."""
+    results = await asyncio.gather(
+        *(login(committed_client, f"spray{i}@x.io", "bad-pass-1") for i in range(26))
+    )
+    codes = [r.status_code for r in results]
+    assert set(codes) <= {401, 429}
+    assert len(spy_verify) <= 20
+    assert codes.count(401) == len(spy_verify)
+    assert codes.count(429) >= 6
+
+
+@pytest.mark.committed
+async def test_login_waiting_too_long_for_the_email_lock_returns_429(
+    committed_client, engine, monkeypatch, spy_verify
+):
+    """A login queued behind a held per-email lock gives up with 429, never hangs."""
+    from app.modules.auth import repository as auth_repository
+    from app.modules.auth import service as auth_service
+
+    monkeypatch.setattr(auth_service, "LOGIN_LOCK_TIMEOUT_MS", 200)
+    async with engine.connect() as holder:
+        await holder.begin()
+        await auth_repository.lock_login_email(holder, "held@x.io", timeout_ms=1000)
+        r = await login(committed_client, "held@x.io", "bad-pass-1")
+        await holder.rollback()
+    assert r.status_code == 429
+    assert r.headers["Retry-After"] == "1"
+    assert spy_verify == []
+    assert await _attempt_outcomes(engine) == {}  # the blocked attempt left no row
 
 
 # --- sessions --------------------------------------------------------------

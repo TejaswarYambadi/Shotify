@@ -223,3 +223,90 @@ async def test_db_session_released_before_background_click(
     r = await client.get("/rel-code", follow_redirects=False)
     assert r.status_code == 302
     assert seen == [True]
+
+
+# --- database unavailable (Task 16a item 2) -----------------------------------------
+
+
+def _use_sessions_from(client, maker) -> None:
+    from app.core.db import get_session
+
+    async def _override():
+        async with maker() as s:
+            yield s
+
+    client.app.dependency_overrides[get_session] = _override
+
+
+def _assert_503(r) -> None:
+    assert r.status_code == 503
+    assert r.headers["retry-after"] == "1"
+    assert r.headers["cache-control"] == "no-store"
+    assert "location" not in r.headers
+
+
+async def test_pool_exhausted_redirect_returns_503_not_500(client, link, spy_record_click):
+    """A real pool timeout: the only pooled connection is checked out elsewhere."""
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from tests.conftest import TEST_URL
+
+    tiny = create_async_engine(TEST_URL, pool_size=1, max_overflow=0, pool_timeout=0.2)
+    try:
+        _use_sessions_from(client, async_sessionmaker(tiny, expire_on_commit=False))
+        async with tiny.connect():  # hold the single connection
+            r = await client.get("/spring-sale", follow_redirects=False)
+        _assert_503(r)
+        assert spy_record_click == []  # no click task for a request that was not served
+    finally:
+        await tiny.dispose()
+
+
+async def test_connection_refused_redirect_returns_503(client, link):
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.core.db import make_engine
+
+    dead = make_engine("postgresql+asyncpg://u:p@127.0.0.1:1/db")
+    try:
+        _use_sessions_from(client, async_sessionmaker(dead, expire_on_commit=False))
+        _assert_503(await client.get("/spring-sale", follow_redirects=False))
+    finally:
+        await dead.dispose()
+
+
+async def test_session_factory_raising_pool_timeout_returns_503(client, link, monkeypatch):
+    import sqlalchemy.exc
+
+    class _Exhausted:
+        async def connection(self, *a, **kw):
+            raise sqlalchemy.exc.TimeoutError("QueuePool limit reached")
+
+    async def _override():
+        yield _Exhausted()
+
+    from app.core.db import get_session
+
+    client.app.dependency_overrides[get_session] = _override
+    _assert_503(await client.get("/spring-sale", follow_redirects=False))
+
+
+async def test_query_error_after_connecting_keeps_the_generic_500(client, link, db_session):
+    """Only connection acquisition maps to 503; other DB errors are unchanged."""
+    import sqlalchemy.exc
+
+    from app.core.db import get_session
+
+    class _BrokenQuery:
+        async def connection(self, *a, **kw):
+            return await db_session.connection()
+
+        async def execute(self, *a, **kw):
+            raise sqlalchemy.exc.ProgrammingError("SELECT", {}, Exception("boom"))
+
+    async def _override():
+        yield _BrokenQuery()
+
+    client.app.dependency_overrides[get_session] = _override
+    r = await client.get("/spring-sale", follow_redirects=False)
+    assert r.status_code == 500

@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     GEOIP_DB_PATH: str = "data/dbip-country-lite.mmdb"
     UVICORN_WORKERS: int = 2
 
+    # SQLAlchemy pool, PER WORKER process (defaults = SQLAlchemy's own defaults, the
+    # values the Task 15 baseline ran with). Keep workers * (size + overflow) plus the
+    # maintenance job below Postgres max_connections (100 by default).
+    DB_POOL_SIZE: int = Field(5, ge=1)
+    DB_MAX_OVERFLOW: int = Field(10, ge=0)
+    DB_POOL_TIMEOUT_SECONDS: float = Field(30, gt=0)
+
     # Rate limits (spec 8.3, "limits are configurable"). Windows are in seconds.
     LOGIN_FAILED_PER_EMAIL_LIMIT: int = Field(5, ge=1)
     LOGIN_FAILED_PER_IP_LIMIT: int = Field(20, ge=1)

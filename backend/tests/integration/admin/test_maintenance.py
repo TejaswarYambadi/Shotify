@@ -501,8 +501,8 @@ async def test_expired_sessions_and_old_auth_attempts_deleted(db_session, run):
     for when in (NOW - timedelta(hours=25), NOW - timedelta(hours=23)):
         await db_session.execute(
             text(
-                "INSERT INTO auth_attempts (kind, email_lower, ip_hmac, succeeded, "
-                "attempted_at) VALUES ('login', 'o@x.io', '\\x00', false, :t)"
+                "INSERT INTO auth_attempts (kind, email_lower, ip_hmac, outcome, "
+                "attempted_at) VALUES ('login', 'o@x.io', '\\x00', 'failed', :t)"
             ),
             {"t": when},
         )

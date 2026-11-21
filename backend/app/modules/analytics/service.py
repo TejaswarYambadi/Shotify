@@ -39,6 +39,11 @@ _COUNTRY_RE = re.compile(r"[A-Z]{2}")  # mirrors CHECK (country ~ '^[A-Z]{2}$')
 # Module-level holder: set once per process by the app lifespan (load_lookup).
 _lookup: CountryLookup = NullCountryLookup()
 
+# Clicks lost since this worker process started (each click_record_failed line
+# carries the running total). Per process: with N uvicorn workers, sum the latest
+# value logged by each worker. Only touched on the event loop, so no lock needed.
+_dropped_clicks = 0
+
 
 def get_country_lookup() -> CountryLookup:
     return _lookup
@@ -89,7 +94,13 @@ async def record_click(data: "ClickInput") -> None:
                 is_bot=ua.is_bot,
             )
     except Exception as e:  # analytics must never break redirects (spec 6.1)
-        extra = {"link_id": str(data.link_id), "error_type": type(e).__name__}
+        global _dropped_clicks
+        _dropped_clicks += 1
+        extra = {
+            "link_id": str(data.link_id),
+            "error_type": type(e).__name__,
+            "dropped_clicks_total": _dropped_clicks,
+        }
         # SQLSTATE (e.g. 23503) is a fixed 5-char code: safe, unlike the driver message.
         sqlstate = getattr(getattr(e, "orig", None), "sqlstate", None)
         if isinstance(sqlstate, str) and len(sqlstate) == 5:

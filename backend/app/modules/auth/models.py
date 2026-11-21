@@ -58,7 +58,7 @@ class AuthAttempt(Base):
     kind: Mapped[str] = mapped_column(Text)  # 'login' | 'register'
     email_lower: Mapped[str] = mapped_column(Text)
     ip_hmac: Mapped[bytes] = mapped_column(LargeBinary)  # HMAC-SHA256, never a raw IP
-    succeeded: Mapped[bool] = mapped_column(Boolean)
+    outcome: Mapped[str] = mapped_column(Text)  # 'pending' | 'failed' | 'succeeded'
     attempted_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

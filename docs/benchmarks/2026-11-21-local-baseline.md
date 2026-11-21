@@ -200,6 +200,13 @@ development notes, not re-measured here). If it turns out to be CPU-bound, the o
   2. The login limiter must not count a user's own in-flight attempt, or a successful login, against their failed-login budget
      (for example record the failure only after the password check fails). Add a test with concurrent valid logins for one email,
      then rerun the 400-user step; acceptance is no `429` on correct credentials.
+- **Status after Task 16a (mitigations, not the fix; the load steps above were NOT rerun):** the redirect now answers
+  `503` with `Retry-After: 1` and `Cache-Control: no-store` when it cannot get a pooled connection (pool checkout timeout or failed
+  connect) instead of `500`; the pool is configurable (`DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT_SECONDS`, defaults
+  unchanged); and every `click_record_failed` log line carries `dropped_clicks_total`, a per-worker running count of lost clicks.
+  Clicks are still lost under overload. **Phase 3 (batched click writes, taking the per-click INSERT off the pooled connection
+  path) is the real fix** and is not implemented here. The login limiter (defect 2) was fixed in Task 16a: completed failures
+  only per email, serialized by a per-email advisory lock, with a pending-plus-failed cap per IP.
 - **Cheap tuning to try next, each as its own rerun** (not implemented): more uvicorn workers (api is the CPU-bound tier and the
   host has idle cores), a larger SQLAlchemy pool or shorter pool timeout so overload fails fast instead of queueing for 30 s.
 - **Rate-limit Redis (spec Phase 2) is unrelated to this evidence** and stays deferred until there is a reason.

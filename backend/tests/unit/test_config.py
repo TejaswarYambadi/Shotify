@@ -80,3 +80,24 @@ def test_dev_keeps_defaults(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     s = Settings(_env_file=None)
     assert s.DATABASE_URL == _DEV_DB and s.COOKIE_SECURE is False
+
+
+# --- DB pool settings (Task 16a item 2) ---------------------------------------------
+
+
+def test_db_pool_settings_default_to_sqlalchemy_effective_values(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", GOOD)
+    s = Settings(_env_file=None)
+    assert (s.DB_POOL_SIZE, s.DB_MAX_OVERFLOW, s.DB_POOL_TIMEOUT_SECONDS) == (5, 10, 30)
+
+
+def test_make_engine_honours_pool_settings(monkeypatch):
+    from app.core import db
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "DB_POOL_SIZE", 7)
+    monkeypatch.setattr(settings, "DB_MAX_OVERFLOW", 3)
+    monkeypatch.setattr(settings, "DB_POOL_TIMEOUT_SECONDS", 2.5)
+    pool = db.make_engine("postgresql+asyncpg://u:p@localhost:1/db").pool
+    assert (pool.size(), pool._max_overflow, pool._timeout) == (7, 3, 2.5)

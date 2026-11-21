@@ -6,11 +6,13 @@ standard Problem Details body (consistent with the API); 410 is a static HTML
 page that never reveals why the link is unavailable.
 """
 
+import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+import sqlalchemy.exc
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +23,12 @@ from app.modules.analytics import public as analytics
 from app.modules.links import public as links
 
 router = APIRouter(include_in_schema=False)
+logger = logging.getLogger(__name__)
+
+# Raised while ACQUIRING a connection: pool checkout timeout (sqlalchemy TimeoutError),
+# a driver connect error SQLAlchemy wraps (DBAPIError), or a raw socket error /
+# connect timeout from asyncpg (OSError; builtin TimeoutError is an OSError).
+_ACQUIRE_ERRORS = (sqlalchemy.exc.TimeoutError, sqlalchemy.exc.DBAPIError, OSError)
 
 _CODE_RE = re.compile(r"[a-z0-9-]{1,50}")
 # Loaded once at import, not per request.
@@ -50,6 +58,20 @@ async def redirect(
     code = code.lower()
     if not _CODE_RE.fullmatch(code):
         raise NotFound("not_found", "Short link not found.")  # no DB access
+
+    # Acquire the connection explicitly so ONLY acquisition failures (pool checkout
+    # timeout, refused/failed connect) become a retryable 503; errors from the
+    # query itself keep the generic 500 path.
+    try:
+        await session.connection()
+    except _ACQUIRE_ERRORS as exc:
+        logger.warning("redirect_db_unavailable", extra={"error_type": type(exc).__name__})
+        return Response(
+            "Service temporarily unavailable. Please retry.\n",
+            status_code=503,
+            media_type="text/plain",
+            headers={"Retry-After": "1", **_NO_STORE},
+        )
 
     result = await links.resolve_code(session, code)
     if isinstance(result, links.Target):

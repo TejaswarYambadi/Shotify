@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Literal
 
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -13,7 +14,7 @@ from app.core.errors import Forbidden, RateLimited, Unauthenticated, ValidationF
 from app.core.security import ip_fingerprint, new_session_token, sha256_bytes
 from app.modules.auth import passwords
 from app.modules.auth.models import User
-from app.modules.auth.repository import AttemptWindow, AuthRepository
+from app.modules.auth.repository import LOCK_NOT_AVAILABLE, AttemptWindow, AuthRepository
 from app.modules.auth.schemas import ChangePasswordIn, DeletionRequestIn, LoginIn, RegisterIn
 
 # Spec 9.1 session rules (fixed by the spec, so constants rather than settings).
@@ -29,6 +30,9 @@ ATTEMPT_RETENTION = timedelta(hours=24)
 _MAX_TOKEN_LEN = 256
 
 LOGIN_FAILED_DETAIL = "Invalid email or password"
+# Max wait for the per-email login lock. Each queued login holds a pooled
+# connection, so a long wait would let one hammered email starve the pool.
+LOGIN_LOCK_TIMEOUT_MS = 5_000
 
 # Used when the client address is unknown, so such requests still share a bucket.
 _UNKNOWN_IP = "unknown"
@@ -111,10 +115,11 @@ async def register(session: AsyncSession, data: RegisterIn, ip: str | None) -> N
     ip_hmac = ip_fingerprint(ip or _UNKNOWN_IP)
 
     attempt_id = await repo.record_attempt(
-        kind="register", email_lower=data.email, ip_hmac=ip_hmac, succeeded=False
+        kind="register", email_lower=data.email, ip_hmac=ip_hmac, outcome="failed"
     )
     await session.commit()
 
+    # Counts ALL attempts (any outcome): registration is limited per request, not per failure.
     by_ip = await repo.ip_attempts_since(kind="register", ip_hmac=ip_hmac, window=window)
     # End the read transaction so no connection idles in a transaction during Argon2.
     await session.commit()
@@ -130,31 +135,47 @@ async def register(session: AsyncSession, data: RegisterIn, ip: str | None) -> N
     created = await repo.insert_user_if_absent(
         name=data.name, email=data.email, password_hash=password_hash
     )
-    # `succeeded` is internal bookkeeping only; it never shapes the response.
+    # The outcome is internal bookkeeping only; it never shapes the response.
     if created:
-        await repo.mark_attempt_succeeded(attempt_id)
+        await repo.set_attempt_outcome(attempt_id, "succeeded")
     await session.commit()
 
 
 async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginResult:
     """Check credentials and open a session, never revealing whether the email exists.
 
-    Rate limiting comes first and is burst-safe: the attempt is recorded as FAILED
-    and committed, then failed attempts (own row included) are counted per email and
-    per IP fingerprint. Only a successful login flips its row to succeeded, so a
-    crash later in the request still counts as a failure. A blocked attempt removes
-    its own row again: blocked requests never reach Argon2, so they are not "failed
-    logins", and keeping them would push Retry-After out indefinitely. This cannot
-    let a burst through: any two requests that both pass each counted after
-    committing, so the later counter saw the other's row, and rows are only ever
-    removed by requests that were themselves blocked.
+    Rate limiting (Task 16a; the Task 15 load test showed the old scheme 429-ing a
+    user's own concurrent CORRECT logins, because in-flight attempts were stored as
+    failures). Two independent guards, both burst-safe:
+
+    1. Per IP fingerprint (commit-before-check): the attempt is inserted as
+       ``pending`` and COMMITTED, then ``pending`` + ``failed`` rows (own included)
+       are counted. Any two requests that both pass each counted after committing,
+       so the later one saw the other's row: at most LOGIN_FAILED_PER_IP_LIMIT
+       attempts per IP can be in flight or failed in the window.
+    2. Per email (serialized): a transaction-scoped advisory lock keyed on the
+       email string is held from the count through the Argon2 verify to the
+       recorded outcome. Under the lock only COMPLETED failures are counted, so
+       in-flight correct logins never count, and a wrong-password burst for one
+       email reaches Argon2 at most LOGIN_FAILED_PER_EMAIL_LIMIT times.
+       Cost: one user's logins run one at a time, each holding a pooled
+       connection (and an open transaction) while waiting and during Argon2.
+       Guard 1 runs first, which bounds how many waiters one IP can queue.
+
+    A blocked attempt deletes its own row: it never reached Argon2, so it is not a
+    "failed login", and keeping it would push Retry-After out indefinitely. Only
+    blocked requests ever delete rows, so this cannot let a burst through. If the
+    verify itself raises, the attempt is still recorded as failed. A request
+    cancelled mid-verify (client gone) leaves a ``pending`` row: it still counts
+    per IP, and no answer was ever sent, so it reveals nothing.
 
     The decision uses only the email string and IP, never whether the user exists.
     Unknown email -> Argon2 verify against DUMMY_HASH; suspended -> real verify, then
-    the same 401. All three failures raise the identical error.
+    the same 401. All three failures take the same path and raise the identical error.
 
     Raises:
-        RateLimited: too many failed logins for this email or IP in the window.
+        RateLimited: too many failed logins for this email or IP in the window, or
+            the per-email lock was not obtained within LOGIN_LOCK_TIMEOUT_MS.
         Unauthenticated: wrong password, unknown email, or suspended account.
     """
     settings = get_settings()
@@ -163,41 +184,53 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
     ip_hmac = ip_fingerprint(ip or _UNKNOWN_IP)
 
     attempt_id = await repo.record_attempt(
-        kind="login", email_lower=data.email, ip_hmac=ip_hmac, succeeded=False
+        kind="login", email_lower=data.email, ip_hmac=ip_hmac, outcome="pending"
     )
     await session.commit()
 
-    by_email = await repo.email_attempts_since(
-        kind="login", email_lower=data.email, window=window, failed_only=True
-    )
+    # Guard 1: per IP, in-flight + failed, own row included.
     by_ip = await repo.ip_attempts_since(
-        kind="login", ip_hmac=ip_hmac, window=window, failed_only=True
+        kind="login", ip_hmac=ip_hmac, window=window, outcomes=("pending", "failed")
     )
-    blocked = [
-        w
-        for w, limit in (
-            (by_email, settings.LOGIN_FAILED_PER_EMAIL_LIMIT),
-            (by_ip, settings.LOGIN_FAILED_PER_IP_LIMIT),
-        )
-        if w.count > limit
-    ]
-    if blocked:
+    if by_ip.count > settings.LOGIN_FAILED_PER_IP_LIMIT:
         await repo.delete_attempt(attempt_id)
         await session.commit()
-        raise RateLimited(
-            "rate_limited",
-            "Too many failed login attempts. Try again later.",
-            retry_after_seconds=max(_retry_after(w, window) for w in blocked),
-        )
+        raise _login_rate_limited(_retry_after(by_ip, window))
+
+    # Guard 2: per email, serialized. The transaction (and lock) stays open until
+    # the outcome is committed below.
+    try:
+        await repo.lock_login_email(data.email, timeout_ms=LOGIN_LOCK_TIMEOUT_MS)
+    except DBAPIError as exc:
+        if getattr(exc.orig, "sqlstate", None) != LOCK_NOT_AVAILABLE:
+            raise
+        await session.rollback()
+        await repo.delete_attempt(attempt_id)
+        await session.commit()
+        raise _login_rate_limited(1) from None
+    by_email = await repo.email_attempts_since(
+        kind="login", email_lower=data.email, window=window, outcomes=("failed",)
+    )
+    # Own row is pending (not counted), so ">=" here equals the old "own row > limit".
+    if by_email.count >= settings.LOGIN_FAILED_PER_EMAIL_LIMIT:
+        await repo.delete_attempt(attempt_id)
+        await session.commit()
+        raise _login_rate_limited(_retry_after(by_email, window))
 
     user = await repo.get_user_by_email(data.email)
-    # End the read transaction so no connection idles in a transaction during Argon2.
-    await session.commit()
 
     # Always exactly one Argon2 verify, whether or not the user exists: equal timing.
     stored_hash = user.password_hash if user is not None else passwords.DUMMY_HASH
-    ok = await passwords.verify_password(data.password, stored_hash)
+    try:
+        ok = await passwords.verify_password(data.password, stored_hash)
+    except Exception:
+        # Still a completed attempt for the limiter; the error itself propagates (500).
+        await repo.set_attempt_outcome(attempt_id, "failed")
+        await session.commit()
+        raise
     if user is None or not ok or user.status == "suspended":
+        await repo.set_attempt_outcome(attempt_id, "failed")
+        await session.commit()
         raise Unauthenticated("invalid_credentials", LOGIN_FAILED_DETAIL)
 
     token = new_session_token()
@@ -205,9 +238,17 @@ async def login(session: AsyncSession, data: LoginIn, ip: str | None) -> LoginRe
     await repo.create_session(
         token_hash=token_hash, user_id=user.id, lifetime=SESSION_LIFETIME
     )
-    await repo.mark_attempt_succeeded(attempt_id)
+    await repo.set_attempt_outcome(attempt_id, "succeeded")
     await session.commit()
     return LoginResult(token=token, context=_context(user, token_hash))
+
+
+def _login_rate_limited(retry_after_seconds: int) -> RateLimited:
+    return RateLimited(
+        "rate_limited",
+        "Too many failed login attempts. Try again later.",
+        retry_after_seconds=retry_after_seconds,
+    )
 
 
 async def resolve_session(session: AsyncSession, token: str | None) -> AuthContext:

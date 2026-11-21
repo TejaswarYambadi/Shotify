@@ -255,3 +255,28 @@ async def test_non_db_failure_log_has_no_sqlstate(committed_client, json_logs, m
     )
     [rec] = [x for x in json_logs.records() if x["message"] == "click_record_failed"]
     assert "sqlstate" not in rec
+
+
+@pytest.mark.committed
+async def test_dropped_clicks_are_counted_in_the_failure_log(
+    committed_client, committed_link, monkeypatch, json_logs
+):
+    """Each click_record_failed line carries the process's running total of drops."""
+
+    def _dead_maker():
+        raise ConnectionRefusedError("db down")
+
+    monkeypatch.setattr(db, "SessionMaker", _dead_maker)
+    click = analytics_public.ClickInput(
+        link_id=committed_link.id,
+        version=1,
+        ip=None,
+        user_agent=None,
+        referer=None,
+        clicked_at=datetime.now(timezone.utc),
+    )
+    await analytics_public.record_click(click)
+    await analytics_public.record_click(click)
+    first, second = [x for x in json_logs.records() if x["message"] == "click_record_failed"]
+    assert isinstance(first["dropped_clicks_total"], int)
+    assert second["dropped_clicks_total"] == first["dropped_clicks_total"] + 1

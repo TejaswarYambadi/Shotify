@@ -316,8 +316,8 @@ async def test_delete_expired_removes_expired_sessions_and_old_attempts(
     for age in ("25 hours", "23 hours"):
         await db_session.execute(
             text(
-                "INSERT INTO auth_attempts (kind, email_lower, ip_hmac, succeeded, attempted_at) "
-                f"VALUES ('login', 'a@x.io', :ip, false, now() - interval '{age}')"
+                "INSERT INTO auth_attempts (kind, email_lower, ip_hmac, outcome, attempted_at) "
+                f"VALUES ('login', 'a@x.io', :ip, 'failed', now() - interval '{age}')"
             ),
             {"ip": ip},
         )
