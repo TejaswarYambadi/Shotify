@@ -12,7 +12,9 @@ DEV_DATABASE_URL = "postgresql+asyncpg://linkforge:linkforge@localhost:5432/link
 class Settings(BaseSettings):
     """Application settings, read from the environment or .env."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # hide_input_in_errors: a startup ValidationError must never echo the offending
+    # value (a weak SECRET_KEY, a DATABASE_URL with its password) into container logs.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     ENV: Literal["dev", "test", "prod"] = "dev"
     # repr=False: the URL can carry the DB password; SECRET_KEY signs/HMACs. Neither

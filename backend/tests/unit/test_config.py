@@ -164,3 +164,44 @@ def test_tests_never_load_a_dotenv_file(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)  # a .env in the working directory, as backend/.env would be
     s = load_settings()
     assert (s.REGISTER_PER_IP_LIMIT, s.GEOIP_DB_PATH) == (10, "data/dbip-country-lite.mmdb")
+
+
+# --- Task 16b: startup ValidationErrors must not echo secret input values ---------------
+# pydantic includes `input_value=...` in ValidationError text by default. A bad SECRET_KEY
+# (or a prod-guard failure, whose input is the WHOLE settings dict) would print secrets to
+# container logs at startup.
+
+_WEAK_BUT_SECRET = "hunter2-weak-secret"  # < 32 chars: rejected by the validator
+
+
+def test_secret_key_validation_error_does_not_echo_the_value(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", _WEAK_BUT_SECRET)
+    with pytest.raises(ValidationError) as exc:
+        Settings(_env_file=None)
+    rendered = str(exc.value) + repr(exc.value)
+    assert _WEAK_BUT_SECRET not in rendered
+    assert "SECRET_KEY" in rendered  # still names the failing field
+
+
+def test_prod_guard_validation_error_does_not_echo_secret_key_or_db_password(monkeypatch):
+    # Model-level validator: its error input is every setting, SECRET_KEY included.
+    strong_secret = "S" * 24 + "-very-private-key"
+    monkeypatch.setenv("SECRET_KEY", strong_secret)
+    monkeypatch.setenv("ENV", "prod")
+    monkeypatch.setenv("COOKIE_SECURE", "false")
+    monkeypatch.setenv("DATABASE_URL", _PROD_DB)
+    with pytest.raises(ValidationError) as exc:
+        Settings(_env_file=None)
+    rendered = str(exc.value) + repr(exc.value)
+    assert "COOKIE_SECURE must be true" in rendered
+    assert strong_secret not in rendered
+    assert "s3cret" not in rendered
+
+
+def test_database_url_type_error_does_not_echo_the_value(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", GOOD)
+    # A non-str init value forces a field-level error on DATABASE_URL itself.
+    with pytest.raises(ValidationError) as exc:
+        Settings(_env_file=None, DATABASE_URL=["postgresql://u:pw-in-list@h/db"])
+    rendered = str(exc.value) + repr(exc.value)
+    assert "pw-in-list" not in rendered
