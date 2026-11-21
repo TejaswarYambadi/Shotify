@@ -83,6 +83,27 @@ grep -q 'proxy_set_header X-Forwarded-For "";' <<<"$conf" || fail "nginx forward
 # (Config assertion rather than a rate-limit probe: a probe would burn the per-IP
 # registration budget and make repeated smoke runs flaky.)
 
+echo "== app connects as a non-superuser role (spec 9.5)"
+# Uses the api container's own DATABASE_URL, i.e. exactly the role the app runs as.
+# Prints only the boolean, never the URL.
+super=$(docker compose exec -T api python - <<'PY' 2>&1 | tr -d '\r' | tail -n1
+import asyncio, os
+import asyncpg
+
+async def main():
+    url = os.environ["DATABASE_URL"].replace("postgresql+asyncpg://", "postgresql://", 1)
+    conn = await asyncpg.connect(url)
+    try:
+        print(await conn.fetchval(
+            "SELECT rolsuper FROM pg_roles WHERE rolname = current_user"))
+    finally:
+        await conn.close()
+
+asyncio.run(main())
+PY
+)
+[ "$super" = "False" ] || fail "app DB role is a superuser or the check failed: $super"
+
 echo "== logs contain no client IPs"
 logs=$(docker compose logs --no-color nginx api maintenance 2>&1)
 grep -q 'rid=' <<<"$logs" || fail "no nginx access-log lines captured (check would be vacuous)"

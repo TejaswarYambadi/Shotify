@@ -3,16 +3,22 @@ services:
   postgres:
     image: postgres:18
     environment:
-      POSTGRES_USER: linkforge
-      POSTGRES_PASSWORD: linkforge   # dev-only credential
-      POSTGRES_DB: linkforge
+      # Admin identity (bootstrap superuser), used only by first-start init.
+      POSTGRES_USER: postgres_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      # App role "linkforge" (NOSUPERUSER) owns both databases (spec 9.5).
+      LINKFORGE_DB_PASSWORD: linkforge   # dev-only credential (port bound to 127.0.0.1)
+      LINKFORGE_DATABASES: linkforge linkforge_test
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./infra/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+      # Runs only on a FRESH volume (see README "Database roles").
+      - ./infra/postgres/init-app-role.sh:/docker-entrypoint-initdb.d/10-init-app-role.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U linkforge -d linkforge"]
+      # TCP (-h): healthy only after first-start init has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U linkforge -d linkforge"]
       interval: 3s
       timeout: 3s
       retries: 20

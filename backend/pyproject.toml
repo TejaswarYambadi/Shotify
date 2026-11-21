@@ -42,6 +42,10 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# Explicit (pytest-asyncio deprecation): every async fixture is function-scoped, so
+# function-scoped loops keep the current behaviour (one event loop per test).
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
 testpaths = ["tests"]
 addopts = "--cov=app --cov-fail-under=85"
 markers = ["committed: test uses real committed sessions (truncated afterwards)"]

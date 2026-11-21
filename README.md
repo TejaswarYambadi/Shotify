@@ -19,10 +19,50 @@ IP geolocation by [DB-IP](https://db-ip.com) (IP to Country Lite, CC BY 4.0).
 cp .env.example .env                                   # .env is git-ignored
 python -c "import secrets;print(secrets.token_urlsafe(48))"   # or: openssl rand -base64 48
 # paste the result as SECRET_KEY= in .env
+openssl rand -hex 24                                   # paste as POSTGRES_ADMIN_PASSWORD= in .env
 ```
 
 `SECRET_KEY` must be at least 32 characters and not `change-me`; both compose files refuse to
-start without it. Never commit `.env`.
+start without it, and without `POSTGRES_ADMIN_PASSWORD` (see "Database roles"). Never commit `.env`.
+
+## Database roles
+
+The app never connects as a superuser (spec 9.5). On first start of a **fresh** database volume,
+`infra/postgres/init-app-role.sh` runs as the image's bootstrap superuser `postgres_admin`
+(password `POSTGRES_ADMIN_PASSWORD`, used only by this init) and creates:
+
+- the app role `linkforge`: `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE`. Its password is
+  `POSTGRES_PASSWORD` in `compose.yml` (default `linkforge`, the same value `DATABASE_URL`
+  uses) and the fixed dev credential `linkforge` in `compose.dev.yml`;
+- the database `linkforge` (plus `linkforge_test` in `compose.dev.yml`), **owned by** `linkforge`,
+  with `CONNECT` revoked from `PUBLIC`. The owner role owns the `public` schema, so alembic
+  migrations, the api and the maintenance job all run as `linkforge`.
+
+`smoke.sh` asserts that the role the api connects as is not a superuser.
+
+**Existing volumes are not changed.** Postgres init scripts run only on an empty volume, and on
+volumes created before this change `linkforge` is the *bootstrap* superuser, which Postgres
+refuses to demote (`ALTER ROLE linkforge NOSUPERUSER` fails: "The bootstrap superuser must
+have the SUPERUSER attribute"). Either recreate the volume (deletes local data):
+
+```bash
+docker compose -f compose.dev.yml down -v          # dev stack (or: docker compose down -v)
+docker compose -f compose.dev.yml up -d postgres
+```
+
+or keep the data with a dump and restore into a fresh volume (`--no-owner` restores every object
+as owned by the new non-superuser `linkforge`):
+
+```bash
+docker compose exec -T postgres pg_dump -U linkforge --no-owner --no-privileges linkforge > linkforge.sql
+docker compose down -v
+docker compose up -d postgres                       # fresh volume: init creates the roles
+docker compose exec -T postgres psql -U linkforge -d linkforge -v ON_ERROR_STOP=1 < linkforge.sql
+docker compose up -d
+```
+
+Verify with `docker compose exec -T postgres psql -U linkforge -d linkforge -tAc "SELECT rolsuper FROM pg_roles WHERE rolname = current_user"`
+(expect `f`).
 
 ## GeoIP database (optional)
 
@@ -103,9 +143,10 @@ See `docs/operations.md` for all admin commands.
   `compose.yml` pastes `POSTGRES_PASSWORD` verbatim into `DATABASE_URL`, so use only URL-safe
   characters (`A-Z a-z 0-9 - . _ ~`, e.g. `openssl rand -hex 32`) or percent-encode it in the URL;
   `@ : / ? # %` would otherwise break the connection string.
-- Connect the app as a **non-superuser** role that owns only the `linkforge` database/schema
-  (spec 9.5). The compose stacks connect as `POSTGRES_USER`, which the postgres image creates as
-  a superuser; that is acceptable only for local use. See `docs/security/2026-11-21-v1-review.md`.
+- The app must connect as a **non-superuser** role that owns only its database (spec 9.5). The
+  compose stacks do this on a fresh volume (see "Database roles"); on a managed database (e.g.
+  RDS) create an equivalent dedicated role and never use the master user. Set a strong
+  `POSTGRES_ADMIN_PASSWORD` too.
 - Keep the API port unpublished: the app trusts `X-Real-IP`, which only nginx may set.
 - nginx error logs are limited to `crit` so client IPs stay out of logs (a `crit` line may still
   include one; see the comment in `nginx.conf`).
